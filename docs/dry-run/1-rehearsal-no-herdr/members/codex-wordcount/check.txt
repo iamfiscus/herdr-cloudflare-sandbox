@@ -1,0 +1,77 @@
+$ node --test test/wordcount.test.js
+exit 1
+
+✖ counts words case-insensitively (5.332958ms)
+✖ ignores punctuation (0.741417ms)
+✖ keeps apostrophes inside words (0.149417ms)
+✖ empty input gives empty object (0.745334ms)
+✖ keys are ordered by first appearance (0.454667ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 999.783417
+
+✖ failing tests:
+
+test at test/wordcount.test.js:5:1
+✖ counts words case-insensitively (5.332958ms)
+  Error: wordCount: not implemented
+      at wordCount (file:///workspace/repo/src/wordcount.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/wordcount.test.js:5:64)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at test/wordcount.test.js:6:1
+✖ ignores punctuation (0.741417ms)
+  Error: wordCount: not implemented
+      at wordCount (file:///workspace/repo/src/wordcount.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/wordcount.test.js:6:52)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at test/wordcount.test.js:7:1
+✖ keeps apostrophes inside words (0.149417ms)
+  Error: wordCount: not implemented
+      at wordCount (file:///workspace/repo/src/wordcount.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/wordcount.test.js:7:63)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test/wordcount.test.js:8:1
+✖ empty input gives empty object (0.745334ms)
+  Error: wordCount: not implemented
+      at wordCount (file:///workspace/repo/src/wordcount.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/wordcount.test.js:8:63)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test/wordcount.test.js:9:1
+✖ keys are ordered by first appearance (0.454667ms)
+  Error: wordCount: not implemented
+      at wordCount (file:///workspace/repo/src/wordcount.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/wordcount.test.js:9:81)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+

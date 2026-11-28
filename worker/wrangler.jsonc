@@ -1,0 +1,33 @@
+{
+  "name": "herdr-cf-sandbox",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-09-15",
+  // Files resolves native Linux errno names through node:os.
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    // "allowlist": the container reaches only the model/auth hosts below (default).
+    // "open": unrestricted internet (debugging only).
+    "EGRESS_MODE": "allowlist",
+    "PI_MODEL": "anthropic/claude-sonnet-4-5",
+    // provider "ollama" endpoint. Local dev: the host's signed-in daemon (proxies `:cloud`
+    // models). Deployed: "https://ollama.com" plus an OLLAMA_API_KEY secret.
+    "OLLAMA_BASE_URL": "http://host.docker.internal:11434",
+  },
+  // No `secrets` block on purpose: declaring `secrets.required` makes wrangler load ONLY
+  // the declared names from .dev.vars, which silently dropped the optional agent
+  // credentials. BOX_TOKEN is enforced by the Worker itself (401 without it).
+  "durable_objects": {
+    "bindings": [{ "name": "SANDBOX", "class_name": "SwarmSandbox" }],
+  },
+  "containers": [
+    {
+      "class_name": "SwarmSandbox",
+      "scheduling_policy": "durable_object",
+      "images": { "sandbox": { "dockerfile": "./Dockerfile" } },
+    },
+  ],
+  "exports": {
+    "SwarmSandbox": { "type": "durable-object", "storage": "sqlite" },
+  },
+  "observability": { "enabled": true },
+}

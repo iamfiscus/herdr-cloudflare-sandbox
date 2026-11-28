@@ -1,0 +1,8 @@
+{
+  "state": "failed",
+  "error": "The 'deepseek-v4-flash:cloud' model is not supported when using Codex with a ChatGPT account.",
+  "agent": "codex",
+  "exitCode": 1,
+  "startedAt": 1795605196634,
+  "endedAt": 1795605203230
+}

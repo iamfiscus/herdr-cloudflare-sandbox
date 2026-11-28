@@ -1,0 +1,150 @@
+$ node --test
+exit 1
+
+✔ lowercases and joins words with hyphens (8.74825ms)
+✔ strips punctuation (1.500791ms)
+✔ collapses whitespace and separators (23.828541ms)
+✔ transliterates accents (1.866416ms)
+✔ empty input gives empty slug (0.389166ms)
+✔ capitalizes each word (7.912917ms)
+✔ keeps small words lowercase mid-title (0.929417ms)
+✔ always capitalizes first and last word (22.273333ms)
+✔ normalizes shouting (0.553583ms)
+✔ preserves hyphenated parts (1.003458ms)
+✖ leaves short text alone (6.015458ms)
+✖ cuts at a word boundary and adds an ellipsis (0.848625ms)
+✖ ellipsis counts toward max (0.228875ms)
+✖ hard-cuts a single long word (0.848333ms)
+✖ trims trailing punctuation before the ellipsis (0.524333ms)
+✖ counts words case-insensitively (5.36525ms)
+✖ ignores punctuation (0.711625ms)
+✖ keeps apostrophes inside words (0.118208ms)
+✖ empty input gives empty object (0.805375ms)
+✖ keys are ordered by first appearance (0.923167ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 10
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 960.584458
+
+✖ failing tests:
+
+test at test/truncate.test.js:5:1
+✖ leaves short text alone (6.015458ms)
+  Error: truncate: not implemented
+      at truncate (file:///workspace/repo/src/truncate.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/truncate.test.js:5:52)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at test/truncate.test.js:6:1
+✖ cuts at a word boundary and adds an ellipsis (0.848625ms)
+  Error: truncate: not implemented
+      at truncate (file:///workspace/repo/src/truncate.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/truncate.test.js:6:73)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at test/truncate.test.js:7:1
+✖ ellipsis counts toward max (0.228875ms)
+  Error: truncate: not implemented
+      at truncate (file:///workspace/repo/src/truncate.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/truncate.test.js:7:52)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test/truncate.test.js:8:1
+✖ hard-cuts a single long word (0.848333ms)
+  Error: truncate: not implemented
+      at truncate (file:///workspace/repo/src/truncate.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/truncate.test.js:8:57)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test/truncate.test.js:9:1
+✖ trims trailing punctuation before the ellipsis (0.524333ms)
+  Error: truncate: not implemented
+      at truncate (file:///workspace/repo/src/truncate.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/truncate.test.js:9:75)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test/wordcount.test.js:5:1
+✖ counts words case-insensitively (5.36525ms)
+  Error: wordCount: not implemented
+      at wordCount (file:///workspace/repo/src/wordcount.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/wordcount.test.js:5:64)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at test/wordcount.test.js:6:1
+✖ ignores punctuation (0.711625ms)
+  Error: wordCount: not implemented
+      at wordCount (file:///workspace/repo/src/wordcount.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/wordcount.test.js:6:52)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at test/wordcount.test.js:7:1
+✖ keeps apostrophes inside words (0.118208ms)
+  Error: wordCount: not implemented
+      at wordCount (file:///workspace/repo/src/wordcount.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/wordcount.test.js:7:63)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test/wordcount.test.js:8:1
+✖ empty input gives empty object (0.805375ms)
+  Error: wordCount: not implemented
+      at wordCount (file:///workspace/repo/src/wordcount.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/wordcount.test.js:8:63)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test/wordcount.test.js:9:1
+✖ keys are ordered by first appearance (0.923167ms)
+  Error: wordCount: not implemented
+      at wordCount (file:///workspace/repo/src/wordcount.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/wordcount.test.js:9:81)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+

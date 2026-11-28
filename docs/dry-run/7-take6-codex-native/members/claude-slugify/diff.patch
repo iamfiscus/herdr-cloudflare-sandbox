@@ -1,0 +1,16 @@
+diff --git a/src/slugify.js b/src/slugify.js
+index ed9be19..f155d0b 100644
+--- a/src/slugify.js
++++ b/src/slugify.js
+@@ -1,3 +1,10 @@
+ export function slugify(text) {
+-  throw new Error("slugify: not implemented");
++  const normalized = String(text)
++    .normalize("NFD")
++    .replace(/\p{M}/gu, "") // transliterate accents
++    .toLowerCase()
++    .replace(/[''’]/g, "") // apostrophes join, don't separate
++    .replace(/[^\p{L}\p{N}]+/gu, "-") // any separator run becomes one hyphen
++    .replace(/^-+|-+$/g, "");
++  return normalized;
+ }

@@ -1,0 +1,8 @@
+{
+  "state": "failed",
+  "error": "{\"name\":\"APIError\",\"data\":{\"message\":\"glm-5.1 was retired on September 25, 2026. Try glm-5.3-flash:cloud. (ref: c6b2ab8a-13a4-4737-a683-1edd6874099c)\",\"statusCode\":410,\"isRetryable\":false,\"responseHeaders\":{\"alt-svc\":\"h3=\\\":443\\\"; ma=2592000,h3-29=\\\":443\\\"; ma=2592000\",\"content-type\":\"application/json\",\"date\":\"Wed, 25 Nov 2026 11:13:25 GMT\",\"server\":\"Google Frontend\",\"traceparent\":\"00-3624e979b087a055ca72ea2fed9db019-ae6ec16ff688c901-00\",\"transfer-encoding\":\"chunked\",\"via\":\"1.1 google\",\"x-build-commit\":\"c7e0fc98055fed138deb2a25a32b2a871ca523d7\",\"x-build-time\":\"2026-11-24T13:02:50-08:00\",\"x-clo",
+  "agent": "opencode",
+  "exitCode": 1,
+  "startedAt": 1795605196601,
+  "endedAt": 1795605206638
+}

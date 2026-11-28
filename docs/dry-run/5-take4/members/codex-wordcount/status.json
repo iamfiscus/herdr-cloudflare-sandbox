@@ -1,0 +1,8 @@
+{
+  "state": "failed",
+  "error": "codex exited with 1: Error loading config.toml: model_providers contains reserved built-in provider IDs: `ollama`. Built-in providers cannot be overridden. Rename your custom provider (for example, `openai-custom`).\nin `model_providers`\n\n",
+  "agent": "codex",
+  "exitCode": 1,
+  "startedAt": 1795607483346,
+  "endedAt": 1795607485560
+}

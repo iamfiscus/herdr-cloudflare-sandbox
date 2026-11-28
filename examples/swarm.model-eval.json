@@ -1,0 +1,51 @@
+{
+  "name": "textkit-model-eval",
+  "dir": "textkit",
+  "task": "Implement the textkit library (see README.md). Each function in src/ is a stub that throws; the tests in test/ define the required behavior.",
+  "rules": [
+    "Implement all four functions. Do not modify any test file.",
+    "Use plain modern JavaScript (ES modules, no dependencies)."
+  ],
+  "defaults": {
+    "provider": "ollama"
+  },
+  "members": [
+    {
+      "id": "pi-glm-5-3-flash",
+      "agent": "pi",
+      "model": "glm-5.3-flash:cloud",
+      "prompt": "Implement every function in src/ so that `node --test` passes.",
+      "check": "node --test"
+    },
+    {
+      "id": "pi-kimi-k3",
+      "agent": "pi",
+      "model": "kimi-k3:cloud",
+      "prompt": "Implement every function in src/ so that `node --test` passes.",
+      "check": "node --test"
+    },
+    {
+      "id": "pi-deepseek-v4-1-flash",
+      "agent": "pi",
+      "model": "deepseek-v4.1-flash:cloud",
+      "prompt": "Implement every function in src/ so that `node --test` passes.",
+      "check": "node --test"
+    },
+    {
+      "id": "pi-kimi-k2-7-code",
+      "agent": "pi",
+      "model": "kimi-k2.7-code:cloud",
+      "prompt": "Implement every function in src/ so that `node --test` passes.",
+      "check": "node --test"
+    },
+    {
+      "id": "pi-inkling-2-small",
+      "agent": "pi",
+      "model": "inkling-2-small:cloud",
+      "prompt": "Implement every function in src/ so that `node --test` passes.",
+      "check": "node --test"
+    }
+  ],
+  "integrate": false,
+  "timeoutMs": 900000
+}

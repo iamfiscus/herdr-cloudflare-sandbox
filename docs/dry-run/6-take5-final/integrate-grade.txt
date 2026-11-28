@@ -1,0 +1,32 @@
+$ node --test
+exit 0
+
+✔ lowercases and joins words with hyphens (6.594041ms)
+✔ strips punctuation (1.054792ms)
+✔ collapses whitespace and separators (25.352167ms)
+✔ transliterates accents (1.573666ms)
+✔ empty input gives empty slug (0.286167ms)
+✔ capitalizes each word (7.132209ms)
+✔ keeps small words lowercase mid-title (0.549417ms)
+✔ always capitalizes first and last word (0.986375ms)
+✔ normalizes shouting (0.47225ms)
+✔ preserves hyphenated parts (0.815625ms)
+✔ leaves short text alone (3.903084ms)
+✔ cuts at a word boundary and adds an ellipsis (2.740458ms)
+✔ ellipsis counts toward max (16.277958ms)
+✔ hard-cuts a single long word (0.555958ms)
+✔ trims trailing punctuation before the ellipsis (0.263916ms)
+✔ counts words case-insensitively (7.888ms)
+✔ ignores punctuation (0.682042ms)
+✔ keeps apostrophes inside words (16.598042ms)
+✔ empty input gives empty object (0.440333ms)
+✔ keys are ordered by first appearance (0.646583ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 859.331084
+

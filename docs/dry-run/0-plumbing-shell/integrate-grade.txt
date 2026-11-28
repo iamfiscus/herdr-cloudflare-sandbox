@@ -1,0 +1,87 @@
+$ node --test
+exit 1
+
+✔ lowercases and joins words with hyphens (5.1ms)
+✔ strips punctuation (0.755542ms)
+✔ collapses whitespace and separators (17.384291ms)
+✔ transliterates accents (1.27725ms)
+✔ empty input gives empty slug (0.226209ms)
+✖ capitalizes each word (2.83925ms)
+✖ keeps small words lowercase mid-title (0.338416ms)
+✖ always capitalizes first and last word (0.055333ms)
+✖ normalizes shouting (0.393ms)
+✖ preserves hyphenated parts (0.247333ms)
+✔ counts words case-insensitively (4.577ms)
+✔ ignores punctuation (0.47775ms)
+✔ keeps apostrophes inside words (22.611583ms)
+✔ empty input gives empty object (0.373875ms)
+✔ keys are ordered by first appearance (0.349917ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 10
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 599.010667
+
+✖ failing tests:
+
+test at test/titlecase.test.js:5:1
+✖ capitalizes each word (2.83925ms)
+  Error: titleCase: not implemented
+      at titleCase (file:///workspace/repo/src/titlecase.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/titlecase.test.js:5:50)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at test/titlecase.test.js:6:1
+✖ keeps small words lowercase mid-title (0.338416ms)
+  Error: titleCase: not implemented
+      at titleCase (file:///workspace/repo/src/titlecase.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/titlecase.test.js:6:66)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at test/titlecase.test.js:7:1
+✖ always capitalizes first and last word (0.055333ms)
+  Error: titleCase: not implemented
+      at titleCase (file:///workspace/repo/src/titlecase.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/titlecase.test.js:7:67)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test/titlecase.test.js:8:1
+✖ normalizes shouting (0.393ms)
+  Error: titleCase: not implemented
+      at titleCase (file:///workspace/repo/src/titlecase.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/titlecase.test.js:8:48)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test/titlecase.test.js:9:1
+✖ preserves hyphenated parts (0.247333ms)
+  Error: titleCase: not implemented
+      at titleCase (file:///workspace/repo/src/titlecase.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/titlecase.test.js:9:55)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+

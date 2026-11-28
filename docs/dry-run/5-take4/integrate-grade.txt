@@ -1,0 +1,92 @@
+$ node --test
+exit 1
+
+✔ lowercases and joins words with hyphens (7.605959ms)
+✔ strips punctuation (1.286542ms)
+✔ collapses whitespace and separators (19.167292ms)
+✔ transliterates accents (3.113333ms)
+✔ empty input gives empty slug (0.341291ms)
+✔ capitalizes each word (6.779792ms)
+✔ keeps small words lowercase mid-title (0.585667ms)
+✔ always capitalizes first and last word (19.799125ms)
+✔ normalizes shouting (0.202959ms)
+✔ preserves hyphenated parts (0.809125ms)
+✔ leaves short text alone (3.856709ms)
+✔ cuts at a word boundary and adds an ellipsis (2.275042ms)
+✔ ellipsis counts toward max (19.857666ms)
+✔ hard-cuts a single long word (0.354333ms)
+✔ trims trailing punctuation before the ellipsis (0.297708ms)
+✖ counts words case-insensitively (5.312208ms)
+✖ ignores punctuation (0.640625ms)
+✖ keeps apostrophes inside words (0.1165ms)
+✖ empty input gives empty object (0.519416ms)
+✖ keys are ordered by first appearance (2.376291ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 15
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 825.112083
+
+✖ failing tests:
+
+test at test/wordcount.test.js:5:1
+✖ counts words case-insensitively (5.312208ms)
+  Error: wordCount: not implemented
+      at wordCount (file:///workspace/repo/src/wordcount.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/wordcount.test.js:5:64)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at test/wordcount.test.js:6:1
+✖ ignores punctuation (0.640625ms)
+  Error: wordCount: not implemented
+      at wordCount (file:///workspace/repo/src/wordcount.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/wordcount.test.js:6:52)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at test/wordcount.test.js:7:1
+✖ keeps apostrophes inside words (0.1165ms)
+  Error: wordCount: not implemented
+      at wordCount (file:///workspace/repo/src/wordcount.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/wordcount.test.js:7:63)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test/wordcount.test.js:8:1
+✖ empty input gives empty object (0.519416ms)
+  Error: wordCount: not implemented
+      at wordCount (file:///workspace/repo/src/wordcount.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/wordcount.test.js:8:63)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test/wordcount.test.js:9:1
+✖ keys are ordered by first appearance (2.376291ms)
+  Error: wordCount: not implemented
+      at wordCount (file:///workspace/repo/src/wordcount.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/wordcount.test.js:9:81)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+

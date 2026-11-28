@@ -1,0 +1,50 @@
+{
+  "name": "textkit-mixed",
+  "dir": "~/dev/oss/herdr/herdr-cloudflare-sandbox/examples/textkit",
+  "task": "Implement the textkit library (see README.md). Each function in src/ is a stub that throws; the tests in test/ define the required behavior.",
+  "rules": [
+    "Only edit the one source file you are assigned. Do not modify any test file or any other member's file.",
+    "Use plain modern JavaScript (ES modules, no dependencies)."
+  ],
+  "defaults": {
+    "provider": "ollama",
+    "models": {
+      "claude": "glm-5.3-flash:cloud",
+      "pi": "kimi-k3:cloud",
+      "opencode": "kimi-k2.7-code:cloud",
+      "codex": "deepseek-v4.1-flash:cloud"
+    }
+  },
+  "members": [
+    {
+      "id": "claude-slugify",
+      "agent": "claude",
+      "prompt": "Implement slugify(text) in src/slugify.js. Make `node --test test/slugify.test.js` pass.",
+      "check": "node --test test/slugify.test.js"
+    },
+    {
+      "id": "codex-wordcount",
+      "agent": "codex",
+      "prompt": "Implement wordCount(text) in src/wordcount.js. Make `node --test test/wordcount.test.js` pass.",
+      "check": "node --test test/wordcount.test.js",
+      "provider": "native"
+    },
+    {
+      "id": "pi-titlecase",
+      "agent": "pi",
+      "prompt": "Implement titleCase(text) in src/titlecase.js. Make `node --test test/titlecase.test.js` pass.",
+      "check": "node --test test/titlecase.test.js"
+    },
+    {
+      "id": "opencode-truncate",
+      "agent": "opencode",
+      "prompt": "Implement truncate(text, max) in src/truncate.js. Make `node --test test/truncate.test.js` pass.",
+      "check": "node --test test/truncate.test.js"
+    }
+  ],
+  "grade": {
+    "cmd": "node --test",
+    "timeoutMs": 120000
+  },
+  "timeoutMs": 900000
+}

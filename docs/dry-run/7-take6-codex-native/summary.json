@@ -1,0 +1,148 @@
+{
+  "runId": "textkit-mixed-261128002945",
+  "spec": "textkit-mixed",
+  "worker": "http://127.0.0.1:8799",
+  "snapshot": {
+    "files": 12,
+    "bytes": 10240,
+    "sha256": "c9211ef11fd6bf2ca3b516d7a2cda3c924095ab98b73e16a54c409495045f87a",
+    "head": "",
+    "dirty": true
+  },
+  "wallSecs": 45.7,
+  "members": [
+    {
+      "id": "claude-slugify",
+      "agent": "claude",
+      "provider": "ollama",
+      "model": "glm-5.3-flash:cloud",
+      "box": "textkit-mixed-261128002945-claude-slugify",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 1210,
+      "agentSecs": 13.2,
+      "diffstat": {
+        "files": [
+          "src/slugify.js"
+        ],
+        "added": 8,
+        "removed": 1
+      },
+      "usage": {
+        "turns": 5,
+        "toolCalls": 4,
+        "inputTokens": 48584,
+        "outputTokens": 619,
+        "costUsd": 0.0707672,
+        "model": "glm-5.3-flash:cloud"
+      },
+      "result": "Done. All 5 slugify tests pass.\n\n**Changed:** `src/slugify.js` only — implemented `slugify(text)`:\n1. NFD-normalize and strip combining marks (transliterates `Crème Brûlée à` → `Creme Brulee a`)\n2. Lowercase\n3. Remove apostrophes (`'`/`'`/`’`) so `It's` → `its` rather than `it-s`\n4. Collapse any run of non-letter/non-digit characters (spaces, `,`, `!`, `--`, `__`, `.`) into a single hyphen\n5. Trim leading/trailing hyphens; empty input yields `\"\"`\n\nNo test files or other agents' files were touched; changes left uncommitted in the working tree."
+    },
+    {
+      "id": "codex-wordcount",
+      "agent": "codex",
+      "provider": "native",
+      "model": null,
+      "box": "textkit-mixed-261128002945-codex-wordcount",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 1221,
+      "agentSecs": 19.6,
+      "diffstat": {
+        "files": [
+          "src/wordcount.js"
+        ],
+        "added": 8,
+        "removed": 1
+      },
+      "usage": {
+        "turns": 1,
+        "toolCalls": 3,
+        "inputTokens": 49196,
+        "outputTokens": 462,
+        "costUsd": null,
+        "model": null
+      },
+      "result": "Implemented `wordCount` in [src/wordcount.js](/workspace/repo/src/wordcount.js). It counts words case-insensitively, ignores surrounding punctuation, and preserves apostrophes inside words. Integer-like keys follow JavaScript’s standard object ordering.\n\nAll five tests passed with `node --test test/wordcount.test.js`. Only the assigned file changed, and the changes remain uncommitted."
+    },
+    {
+      "id": "pi-titlecase",
+      "agent": "pi",
+      "provider": "ollama",
+      "model": "kimi-k3:cloud",
+      "box": "textkit-mixed-261128002945-pi-titlecase",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 1214,
+      "agentSecs": 35.5,
+      "diffstat": {
+        "files": [
+          "src/titlecase.js"
+        ],
+        "added": 51,
+        "removed": 1
+      },
+      "usage": {
+        "turns": 7,
+        "toolCalls": 9,
+        "inputTokens": 9207,
+        "outputTokens": 4291,
+        "costUsd": 0,
+        "model": "kimi-k3:cloud"
+      },
+      "result": "Done. All 5 tests in `test/titlecase.test.js` pass, and only `src/titlecase.js` was modified (uncommitted, left in the working tree).\n\n**What I implemented** in `src/titlecase.js`:\n- Split input on whitespace; each word is lowercased first (normalizes shouting like `\"WAR AND PEACE\"`), then capitalized.\n- Small words (`a, an, and, as, at, but, by, for, in, nor, of, on, or, per, so, the, to, up, via, vs, yet`) stay lowercase mid-title.\n- The first and last words of the title are always capitalized, even small ones (`\"a tale to live in\"` → `\"A Tale to Live In\"`).\n- Hyphenated compounds apply the "
+    },
+    {
+      "id": "opencode-truncate",
+      "agent": "opencode",
+      "provider": "ollama",
+      "model": "inkling-2-small:cloud",
+      "box": "textkit-mixed-261128002945-opencode-truncate",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 1216,
+      "agentSecs": 29.3,
+      "diffstat": {
+        "files": [
+          "src/truncate.js"
+        ],
+        "added": 9,
+        "removed": 1
+      },
+      "usage": {
+        "turns": 4,
+        "toolCalls": 3,
+        "inputTokens": 20221,
+        "outputTokens": 2909,
+        "costUsd": 0,
+        "model": null
+      },
+      "result": "Implemented `truncate(text, max)` in src/truncate.js: returns text unchanged if it fits; otherwise reserves 1 char for the ellipsis, cuts at a word boundary when the cut lands mid-word (hard-cut if none), trims trailing whitespace/punctuation, and appends `…`. All 5 tests pass via `node --test test/truncate.test.js`. Only src/truncate.js was changed; changes are uncommitted in the working tree."
+    }
+  ],
+  "integration": {
+    "verdict": "pass",
+    "applied": [
+      "claude-slugify",
+      "codex-wordcount",
+      "pi-titlecase",
+      "opencode-truncate"
+    ],
+    "conflicts": [],
+    "diffstat": {
+      "files": [
+        "src/slugify.js",
+        "src/titlecase.js",
+        "src/truncate.js",
+        "src/wordcount.js"
+      ],
+      "added": 76,
+      "removed": 4
+    },
+    "exitCode": 0,
+    "tests": {
+      "pass": 20,
+      "fail": 0
+    }
+  }
+}

@@ -1,0 +1,17 @@
+diff --git a/src/truncate.js b/src/truncate.js
+index 3babc50..3213789 100644
+--- a/src/truncate.js
++++ b/src/truncate.js
+@@ -1,3 +1,11 @@
+ export function truncate(text, max) {
+-  throw new Error("truncate: not implemented");
++  if (text.length <= max) return text;
++  const budget = max - 1;
++  let slice = text.slice(0, budget);
++  if (/[^\s]/.test(text[budget] ?? "")) {
++    const lastSpace = slice.lastIndexOf(" ");
++    if (lastSpace > 0) slice = slice.slice(0, lastSpace);
++  }
++  slice = slice.replace(/[\s,;:.!?…—–-]+$/u, "");
++  return slice + "…";
+ }

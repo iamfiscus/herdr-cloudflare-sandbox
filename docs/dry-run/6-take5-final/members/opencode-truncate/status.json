@@ -1,0 +1,8 @@
+{
+  "state": "succeeded",
+  "result": "Implemented `truncate(text, max)` in `src/truncate.js`.\n\n- Returns the original text if it already fits within `max`.\n- Otherwise, fits as many whole words as possible plus an ellipsis (`…`), with the ellipsis counting toward `max`.\n- If no whole word fits, hard-cuts at `max - 1` characters and appends the ellipsis.\n- Strips trailing punctuation (`.,;:!?`) before adding the ellipsis.\n\nAll 5 tests in `test/truncate.test.js` pass.",
+  "agent": "opencode",
+  "exitCode": 0,
+  "startedAt": 1795607619183,
+  "endedAt": 1795607657706
+}

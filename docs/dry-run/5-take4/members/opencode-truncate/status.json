@@ -1,0 +1,8 @@
+{
+  "state": "succeeded",
+  "result": "Implemented `truncate(text, max)` in `src/truncate.js`. The function:\n\n- Returns short text unchanged\n- Cuts at the last word boundary that fits within `max` (including the `…` ellipsis)\n- Hard-cuts the first word when there is no word boundary\n- Trims trailing punctuation/whitespace before appending the ellipsis\n\nAll 5 tests in `test/truncate.test.js` pass, and only `src/truncate.js` was modified.",
+  "agent": "opencode",
+  "exitCode": 0,
+  "startedAt": 1795607483735,
+  "endedAt": 1795607550723
+}

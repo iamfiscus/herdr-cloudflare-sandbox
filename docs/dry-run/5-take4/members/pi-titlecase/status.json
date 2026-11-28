@@ -1,0 +1,8 @@
+{
+  "state": "succeeded",
+  "result": "All 5 tests pass.\n\n**Changed:** `src/titlecase.js` only.\n\n**Implementation:**\n- Lowercases the whole input first (fixes shouting like `\"WAR AND PEACE\"` → `\"War and Peace\"`).\n- Splits on whitespace, then each word on `-` so hyphenated compounds are handled per part.\n- A `SMALL_WORDS` set (a, an, the, and, but, or, nor, for, so, yet, as, at, by, in, of, on, per, to, up, via) stays lowercase mid-title, matching `\"The Lord of the Rings\"` and `\"State-of-the-Art Design\"`.\n- The first word's first part and the last word's last part are always capitalized (`\"A Tale to Live In\"`).\n- No dependencies, changes left uncommitted in the working tree.",
+  "agent": "pi",
+  "exitCode": 0,
+  "startedAt": 1795607483490,
+  "endedAt": 1795607507821
+}

@@ -1,0 +1,6 @@
+# Copy to worker/.dev.vars (gitignored) or run `npm run secrets` to build it from local logins.
+BOX_TOKEN=change-me
+# `claude setup-token` output (sk-ant-oat01-...). Used by claude, and by pi as ANTHROPIC_OAUTH_TOKEN.
+CLAUDE_CODE_OAUTH_TOKEN=
+# base64 of ~/.codex/auth.json (ChatGPT login), written to /root/.codex/auth.json in codex boxes only.
+CODEX_AUTH_JSON_B64=

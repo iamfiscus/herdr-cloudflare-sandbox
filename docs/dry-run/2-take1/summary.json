@@ -1,0 +1,144 @@
+{
+  "runId": "textkit-mixed-261125111810",
+  "spec": "textkit-mixed",
+  "worker": "http://127.0.0.1:8799",
+  "snapshot": {
+    "files": 12,
+    "bytes": 10240,
+    "sha256": "e94967c8c4d851131211a3a86f9f2f14afb4a1a5c3d7c018c37352dc3e0d3403",
+    "head": "",
+    "dirty": true
+  },
+  "wallSecs": 33.7,
+  "members": [
+    {
+      "id": "claude-slugify",
+      "agent": "claude",
+      "provider": "ollama",
+      "model": "glm-5.3-flash:cloud",
+      "box": "textkit-mixed-261125111810-claude-slugify",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 1272,
+      "agentSecs": 13.2,
+      "diffstat": {
+        "files": [
+          "src/slugify.js"
+        ],
+        "added": 7,
+        "removed": 1
+      },
+      "usage": {
+        "turns": 8,
+        "toolCalls": 7,
+        "inputTokens": 75540,
+        "outputTokens": 688,
+        "costUsd": 0.08244799999999998,
+        "model": "glm-5.3-flash:cloud"
+      },
+      "result": "All 5 slugify tests pass. No other files touched, nothing committed.\n\n**Summary of changes to `src/slugify.js`:**\n1. Normalizes the input with NFC→NFD and strips combining diacritics (`U+0300–U+036F`) to transliterate accents (`Crème Brûlée` → `creme-brulee`).\n2. Removes apostrophes (both straight `'` and curly `’`) before separation, so possessives/contractions join smoothly (`It's me` → `its-me`) instead of becoming `it-s-me`.\n3. Lowercases, then replaces every run of non-`[a-z0-9]` characters (spaces, punctuation, `--`, `__`) with a single `-`, and trims leading/trailing hyphens — which als"
+    },
+    {
+      "id": "codex-wordcount",
+      "agent": "codex",
+      "provider": "native",
+      "model": null,
+      "box": "textkit-mixed-261125111810-codex-wordcount",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 1260,
+      "agentSecs": 22.5,
+      "diffstat": {
+        "files": [
+          "src/wordcount.js"
+        ],
+        "added": 8,
+        "removed": 1
+      },
+      "usage": {
+        "turns": 1,
+        "toolCalls": 5,
+        "inputTokens": 66175,
+        "outputTokens": 524,
+        "costUsd": null,
+        "model": null
+      },
+      "result": "Implemented `wordCount` in [src/wordcount.js](/workspace/repo/src/wordcount.js). It counts words case-insensitively, ignores surrounding punctuation, and preserves straight and curly apostrophes inside words.\n\nAll five tests passed with `node --test test/wordcount.test.js`. Only the assigned file changed, and the change is uncommitted."
+    },
+    {
+      "id": "pi-titlecase",
+      "agent": "pi",
+      "provider": "ollama",
+      "model": "kimi-k3:cloud",
+      "box": "textkit-mixed-261125111810-pi-titlecase",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 1309,
+      "agentSecs": 22.3,
+      "diffstat": {
+        "files": [
+          "src/titlecase.js"
+        ],
+        "added": 35,
+        "removed": 1
+      },
+      "usage": {
+        "turns": 6,
+        "toolCalls": 7,
+        "inputTokens": 3579,
+        "outputTokens": 2263,
+        "costUsd": 0,
+        "model": "kimi-k3:cloud"
+      },
+      "result": "All 5 tests pass.\n\n**Summary of changes** (only `src/titlecase.js`):\n- Implemented `titleCase(text)` using standard title-case conventions:\n  - Splits on whitespace; each word is lowercased then first-letter capitalized (normalizes shouting like `WAR AND PEACE`).\n  - A set of small words (`a, an, and, as, at, but, by, for, if, in, nor, of, on, or, so, the, to, up, via, yet`) stays lowercase mid-title.\n  - The first and last words are always capitalized.\n  - Hyphenated compounds are processed part-by-part: the first and last parts are always capitalized, small-word rules apply to middle parts ("
+    },
+    {
+      "id": "opencode-truncate",
+      "agent": "opencode",
+      "provider": "ollama",
+      "model": "deepseek-v4-flash:cloud",
+      "box": "textkit-mixed-261125111810-opencode-truncate",
+      "state": "failed",
+      "verdict": "fail",
+      "uploadMs": 1248,
+      "agentSecs": 9.8,
+      "diffstat": {
+        "files": [],
+        "added": 0,
+        "removed": 0
+      },
+      "usage": {
+        "turns": 0,
+        "toolCalls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "costUsd": null,
+        "model": null
+      },
+      "error": "{\"name\":\"APIError\",\"data\":{\"message\":\"deepseek-v4-flash:0731 was retired on September 25, 2026. Try glm-5.3-flash:cloud. (ref: 712940fc-8986-4cdd-9c46-9265c6a00705)\",\"statusCode\":410,\"isRetryable\":false,\"responseHeaders\":{\"alt-svc\":\"h3=\\\":443\\\"; ma=2592000\",\"content-type\":\"application/json\",\"date\":\"Wed, 25 Nov 2026 11:18:21 GMT\",\"server\":\"Google Frontend\",\"traceparent\":\"00-425592c8b1aa93664bb09909810d16a3-60837833a5e536f1-00\",\"transfer-encoding\":\"chunked\",\"via\":\"1.1 google\",\"x-build-commit\":\"c7e0fc98055fed138deb2a25a32b2a871ca523d7\",\"x-build-time\":\"2026-11-24T13:02:50-08:00\",\"x-cloud-trace-con"
+    }
+  ],
+  "integration": {
+    "verdict": "fail",
+    "applied": [
+      "claude-slugify",
+      "codex-wordcount",
+      "pi-titlecase"
+    ],
+    "conflicts": [],
+    "diffstat": {
+      "files": [
+        "src/slugify.js",
+        "src/titlecase.js",
+        "src/wordcount.js"
+      ],
+      "added": 50,
+      "removed": 3
+    },
+    "exitCode": 1,
+    "tests": {
+      "pass": 15,
+      "fail": 5
+    }
+  }
+}

@@ -1,0 +1,6 @@
+#!/usr/bin/env node
+// herdr-cf-sandbox CLI. Thin launcher so `npm link` / herdr's PATH can find it.
+import("../src/cli.mjs").then((m) => m.main(process.argv.slice(2))).catch((err) => {
+  console.error(`cf-box: ${err?.message ?? err}`);
+  process.exit(1);
+});

@@ -1,0 +1,8 @@
+{
+  "state": "succeeded",
+  "result": "Done. All 5 tests in `test/titlecase.test.js` pass, and only `src/titlecase.js` was modified (uncommitted, left in the working tree).\n\n**What I implemented** in `src/titlecase.js`:\n- Split input on whitespace; each word is lowercased first (normalizes shouting like `\"WAR AND PEACE\"`), then capitalized.\n- Small words (`a, an, and, as, at, but, by, for, in, nor, of, on, or, per, so, the, to, up, via, vs, yet`) stay lowercase mid-title.\n- The first and last words of the title are always capitalized, even small ones (`\"a tale to live in\"` → `\"A Tale to Live In\"`).\n- Hyphenated compounds apply the same rule per part, with the first part always capitalized (`\"state-of-the-art design\"` → `\"State-of-the-Art Design\"`).\n- Handles empty/whitespace-only input and collapses extra whitespace.",
+  "agent": "pi",
+  "exitCode": 0,
+  "startedAt": 1795825786979,
+  "endedAt": 1795825821500
+}

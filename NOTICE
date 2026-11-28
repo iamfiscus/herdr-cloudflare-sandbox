@@ -1,0 +1,5 @@
+herdr-cf-sandbox
+Licensed under the Apache License, Version 2.0.
+
+worker/src/index.ts adapts the coding-agent runner from cloudflare/sandbox-sdk
+(examples/coding-agents/runner), Copyright Cloudflare, Inc., Apache License 2.0.

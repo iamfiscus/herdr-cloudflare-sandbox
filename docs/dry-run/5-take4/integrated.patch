@@ -1,0 +1,92 @@
+diff --git a/src/slugify.js b/src/slugify.js
+index ed9be19..789ba51 100644
+--- a/src/slugify.js
++++ b/src/slugify.js
+@@ -1,3 +1,12 @@
+ export function slugify(text) {
+-  throw new Error("slugify: not implemented");
++  return String(text)
++    .normalize("NFD")
++    // strip combining marks so accented letters transliterate (Crème -> creme)
++    .replace(/\p{M}/gu, "")
++    // drop apostrophes that occur inside words (It's -> its)
++    .replace(/[''`ʼ]/g, "")
++    .toLowerCase()
++    // any run of non-alphanumeric characters becomes a single hyphen
++    .replace(/[^a-z0-9]+/g, "-")
++    .replace(/^-+|-+$/g, "");
+ }
+diff --git a/src/titlecase.js b/src/titlecase.js
+index 507baad..bd0103e 100644
+--- a/src/titlecase.js
++++ b/src/titlecase.js
+@@ -1,3 +1,28 @@
++// Words that stay lowercase unless they are the first or last word.
++const SMALL_WORDS = new Set([
++  "a", "an", "the",
++  "and", "but", "or", "nor", "for", "so", "yet",
++  "as", "at", "by", "in", "of", "on", "per", "to", "up", "via",
++]);
++
++function capitalize(word) {
++  return word ? word[0].toUpperCase() + word.slice(1) : word;
++}
++
+ export function titleCase(text) {
+-  throw new Error("titleCase: not implemented");
++  const words = String(text).toLowerCase().split(/\s+/).filter(Boolean);
++  return words
++    .map((word, i) =>
++      word
++        .split("-")
++        .map((part, j, parts) => {
++          const isFirst = i === 0 && j === 0;
++          const isLast = i === words.length - 1 && j === parts.length - 1;
++          return isFirst || isLast || !SMALL_WORDS.has(part)
++            ? capitalize(part)
++            : part;
++        })
++        .join("-")
++    )
++    .join(" ");
+ }
+diff --git a/src/truncate.js b/src/truncate.js
+index 3babc50..be2ac38 100644
+--- a/src/truncate.js
++++ b/src/truncate.js
+@@ -1,3 +1,34 @@
++const ELLIPSIS = "…";
++const TRAILING_JUNK = /[\s.,!?;:'"()[\]{}]+$/;
++
+ export function truncate(text, max) {
+-  throw new Error("truncate: not implemented");
++  if (text.length <= max) {
++    return text;
++  }
++
++  if (max <= 0) {
++    return "";
++  }
++
++  const available = max - ELLIPSIS.length;
++  if (available <= 0) {
++    return ELLIPSIS;
++  }
++
++  // Find the last whitespace at or before `available` so we can cut at a word
++  // boundary. The cut position is the index *after* the last kept character.
++  let cut = -1;
++  for (let i = available; i >= 1; i--) {
++    if (/\s/.test(text[i])) {
++      cut = i;
++      break;
++    }
++  }
++
++  if (cut === -1) {
++    // No word boundary found; hard-cut the first word.
++    return text.slice(0, available).replace(TRAILING_JUNK, "") + ELLIPSIS;
++  }
++
++  return text.slice(0, cut).replace(TRAILING_JUNK, "") + ELLIPSIS;
+ }

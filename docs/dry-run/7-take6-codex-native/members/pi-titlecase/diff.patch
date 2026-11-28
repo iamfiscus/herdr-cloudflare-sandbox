@@ -1,0 +1,59 @@
+diff --git a/src/titlecase.js b/src/titlecase.js
+index 507baad..6ed4c70 100644
+--- a/src/titlecase.js
++++ b/src/titlecase.js
+@@ -1,3 +1,53 @@
++const SMALL_WORDS = new Set([
++  "a",
++  "an",
++  "and",
++  "as",
++  "at",
++  "but",
++  "by",
++  "for",
++  "in",
++  "nor",
++  "of",
++  "on",
++  "or",
++  "per",
++  "so",
++  "the",
++  "to",
++  "up",
++  "via",
++  "vs",
++  "yet",
++]);
++
++// Capitalize the first letter and lowercase the rest.
++function capitalize(text) {
++  if (text.length === 0) return text;
++  return text[0].toUpperCase() + text.slice(1).toLowerCase();
++}
++
++// Style one word (possibly a hyphenated compound). Small words stay
++// lowercase except for the first word/part, and the first or last word
++// of the title (forced).
++function styleWord(word, force) {
++  const parts = word.split("-");
++  return parts
++    .map((part, index) => {
++      const lower = part.toLowerCase();
++      const mustCapitalize = index === 0 && (force || parts.length > 1);
++      if (!mustCapitalize && SMALL_WORDS.has(lower)) return lower;
++      return capitalize(lower);
++    })
++    .join("-");
++}
++
+ export function titleCase(text) {
+-  throw new Error("titleCase: not implemented");
++  const words = String(text).trim().split(/\s+/).filter(Boolean);
++  return words
++    .map((word, index) =>
++      styleWord(word, index === 0 || index === words.length - 1),
++    )
++    .join(" ");
+ }

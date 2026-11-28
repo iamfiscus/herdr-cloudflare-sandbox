@@ -1,0 +1,17 @@
+$ node --test test/slugify.test.js
+exit 0
+
+✔ lowercases and joins words with hyphens (6.766792ms)
+✔ strips punctuation (1.292583ms)
+✔ collapses whitespace and separators (19.633875ms)
+✔ transliterates accents (1.30525ms)
+✔ empty input gives empty slug (0.388334ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 657.08375
+

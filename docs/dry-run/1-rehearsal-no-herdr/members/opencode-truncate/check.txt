@@ -1,0 +1,77 @@
+$ node --test test/truncate.test.js
+exit 1
+
+✖ leaves short text alone (5.154708ms)
+✖ cuts at a word boundary and adds an ellipsis (0.731125ms)
+✖ ellipsis counts toward max (0.136333ms)
+✖ hard-cuts a single long word (0.638375ms)
+✖ trims trailing punctuation before the ellipsis (0.467875ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 703.814458
+
+✖ failing tests:
+
+test at test/truncate.test.js:5:1
+✖ leaves short text alone (5.154708ms)
+  Error: truncate: not implemented
+      at truncate (file:///workspace/repo/src/truncate.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/truncate.test.js:5:52)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at test/truncate.test.js:6:1
+✖ cuts at a word boundary and adds an ellipsis (0.731125ms)
+  Error: truncate: not implemented
+      at truncate (file:///workspace/repo/src/truncate.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/truncate.test.js:6:73)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at test/truncate.test.js:7:1
+✖ ellipsis counts toward max (0.136333ms)
+  Error: truncate: not implemented
+      at truncate (file:///workspace/repo/src/truncate.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/truncate.test.js:7:52)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test/truncate.test.js:8:1
+✖ hard-cuts a single long word (0.638375ms)
+  Error: truncate: not implemented
+      at truncate (file:///workspace/repo/src/truncate.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/truncate.test.js:8:57)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test/truncate.test.js:9:1
+✖ trims trailing punctuation before the ellipsis (0.467875ms)
+  Error: truncate: not implemented
+      at truncate (file:///workspace/repo/src/truncate.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/truncate.test.js:9:75)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+

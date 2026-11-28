@@ -1,0 +1,17 @@
+$ node --test test/wordcount.test.js
+exit 0
+
+✔ counts words case-insensitively (8.268625ms)
+✔ ignores punctuation (0.54225ms)
+✔ keeps apostrophes inside words (23.947792ms)
+✔ empty input gives empty object (0.521958ms)
+✔ keys are ordered by first appearance (0.661791ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 694.35425
+

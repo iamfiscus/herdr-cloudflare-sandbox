@@ -1,0 +1,7 @@
+{
+  "name": "textkit",
+  "private": true,
+  "type": "module",
+  "description": "Demo repo for herdr-cf-sandbox swarm runs: three independent text utilities, each with tests, none implemented.",
+  "scripts": { "test": "node --test" }
+}

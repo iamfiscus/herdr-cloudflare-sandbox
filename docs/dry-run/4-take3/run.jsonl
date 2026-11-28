@@ -1,0 +1,31 @@
+{"ts":"2026-11-25T11:48:34.410Z","t":0,"type":"run.start","runId":"textkit-mixed-261125114834","worker":"http://127.0.0.1:8799","members":["claude-slugify:claude","codex-wordcount:codex","pi-titlecase:pi","opencode-truncate:opencode"],"herdr":true}
+{"ts":"2026-11-25T11:48:34.454Z","t":0.04,"type":"worker.health","ok":true,"egress":"open"}
+{"ts":"2026-11-25T11:48:34.494Z","t":0.09,"type":"snapshot.packed","dir":".","files":12,"bytes":10240,"sha256":"6438c4252df7254f","head":"","dirty":true}
+{"ts":"2026-11-25T11:48:34.570Z","t":0.16,"type":"herdr.layout","panes":{"claude-slugify":"w1:p3","codex-wordcount":"w1:p4","pi-titlecase":"w1:p5","opencode-truncate":"w1:p6"}}
+{"ts":"2026-11-25T11:48:35.716Z","t":1.31,"type":"member.uploaded","member":"opencode-truncate","box":"textkit-mixed-261125114834-opencode-truncate","ms":1144,"baseline":"6760c5c1e772"}
+{"ts":"2026-11-25T11:48:35.772Z","t":1.36,"type":"member.uploaded","member":"pi-titlecase","box":"textkit-mixed-261125114834-pi-titlecase","ms":1200,"baseline":"6760c5c1e772"}
+{"ts":"2026-11-25T11:48:35.800Z","t":1.39,"type":"member.uploaded","member":"codex-wordcount","box":"textkit-mixed-261125114834-codex-wordcount","ms":1229,"baseline":"6760c5c1e772"}
+{"ts":"2026-11-25T11:48:35.822Z","t":1.41,"type":"member.uploaded","member":"claude-slugify","box":"textkit-mixed-261125114834-claude-slugify","ms":1252,"baseline":"6760c5c1e772"}
+{"ts":"2026-11-25T11:48:36.290Z","t":1.88,"type":"member.started","member":"claude-slugify","agent":"claude","provider":"ollama","model":"glm-5.3-flash:cloud"}
+{"ts":"2026-11-25T11:48:36.446Z","t":2.04,"type":"member.started","member":"opencode-truncate","agent":"opencode","provider":"ollama","model":"kimi-k2.7-code:cloud"}
+{"ts":"2026-11-25T11:48:36.492Z","t":2.08,"type":"member.started","member":"pi-titlecase","agent":"pi","provider":"ollama","model":"kimi-k3:cloud"}
+{"ts":"2026-11-25T11:48:36.540Z","t":2.13,"type":"member.started","member":"codex-wordcount","agent":"codex","provider":"native","model":"(agent default)"}
+{"ts":"2026-11-25T11:48:42.969Z","t":8.56,"type":"member.finished","member":"codex-wordcount","state":"failed","exitCode":1,"secs":6.4,"error":"Your access token could not be refreshed because your refresh token was already used. Please log out and sign in again."}
+{"ts":"2026-11-25T11:48:52.698Z","t":18.29,"type":"member.finished","member":"claude-slugify","state":"succeeded","exitCode":0,"secs":16.4}
+{"ts":"2026-11-25T11:48:59.089Z","t":24.68,"type":"member.finished","member":"pi-titlecase","state":"succeeded","exitCode":0,"secs":22.6}
+{"ts":"2026-11-25T11:49:37.142Z","t":62.73,"type":"member.finished","member":"opencode-truncate","state":"succeeded","exitCode":0,"secs":60.7}
+{"ts":"2026-11-25T11:49:37.358Z","t":62.95,"type":"member.collected","member":"claude-slugify","files":["src/slugify.js"],"added":8,"removed":1,"turns":13,"toolCalls":12,"inputTokens":147342,"outputTokens":1846,"costUsd":0.12602560000000004,"model":"glm-5.3-flash:cloud"}
+{"ts":"2026-11-25T11:49:38.455Z","t":64.05,"type":"member.graded","member":"claude-slugify","check":"node --test test/slugify.test.js","verdict":"pass","exitCode":0}
+{"ts":"2026-11-25T11:49:38.655Z","t":64.25,"type":"member.collected","member":"codex-wordcount","files":[],"added":0,"removed":0,"turns":0,"toolCalls":0,"inputTokens":0,"outputTokens":0,"costUsd":null,"model":null}
+{"ts":"2026-11-25T11:49:39.803Z","t":65.39,"type":"member.graded","member":"codex-wordcount","check":"node --test test/wordcount.test.js","verdict":"fail","exitCode":1}
+{"ts":"2026-11-25T11:49:40.028Z","t":65.62,"type":"member.collected","member":"pi-titlecase","files":["src/titlecase.js"],"added":33,"removed":1,"turns":4,"toolCalls":5,"inputTokens":3956,"outputTokens":2036,"costUsd":0,"model":"kimi-k3:cloud"}
+{"ts":"2026-11-25T11:49:41.135Z","t":66.73,"type":"member.graded","member":"pi-titlecase","check":"node --test test/titlecase.test.js","verdict":"pass","exitCode":0}
+{"ts":"2026-11-25T11:49:41.354Z","t":66.94,"type":"member.collected","member":"opencode-truncate","files":["src/truncate.js"],"added":20,"removed":1,"turns":4,"toolCalls":5,"inputTokens":7005,"outputTokens":5953,"costUsd":0,"model":null}
+{"ts":"2026-11-25T11:49:42.458Z","t":68.05,"type":"member.graded","member":"opencode-truncate","check":"node --test test/truncate.test.js","verdict":"pass","exitCode":0}
+{"ts":"2026-11-25T11:49:43.303Z","t":68.89,"type":"integrate.uploaded","box":"textkit-mixed-261125114834-integrate"}
+{"ts":"2026-11-25T11:49:43.452Z","t":69.04,"type":"integrate.applied","member":"claude-slugify"}
+{"ts":"2026-11-25T11:49:43.589Z","t":69.18,"type":"integrate.applied","member":"pi-titlecase"}
+{"ts":"2026-11-25T11:49:43.720Z","t":69.31,"type":"integrate.applied","member":"opencode-truncate"}
+{"ts":"2026-11-25T11:49:45.167Z","t":70.76,"type":"integrate.graded","verdict":"fail","applied":["claude-slugify","pi-titlecase","opencode-truncate"],"conflicts":[],"tests":{"pass":15,"fail":5}}
+{"ts":"2026-11-25T11:49:45.168Z","t":70.76,"type":"run.end","verdict":"fail","wallSecs":70.8,"results":"~/dev/oss/herdr/herdr-cloudflare-sandbox/runs/dryrun/textkit-mixed-261125114834/RESULTS.md"}
+{"ts":"2026-11-25T11:49:45.404Z","t":71,"type":"boxes.destroyed","count":5}

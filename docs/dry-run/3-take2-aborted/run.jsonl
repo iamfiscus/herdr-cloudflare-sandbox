@@ -1,0 +1,15 @@
+{"ts":"2026-11-25T11:20:28.053Z","t":0,"type":"run.start","runId":"textkit-mixed-261125112028","worker":"http://127.0.0.1:8799","members":["claude-slugify:claude","codex-wordcount:codex","pi-titlecase:pi","opencode-truncate:opencode"],"herdr":true}
+{"ts":"2026-11-25T11:20:28.097Z","t":0.04,"type":"worker.health","ok":true,"egress":"open"}
+{"ts":"2026-11-25T11:20:28.138Z","t":0.09,"type":"snapshot.packed","dir":".","files":12,"bytes":10240,"sha256":"cf38c6675da8d945","head":"","dirty":true}
+{"ts":"2026-11-25T11:20:28.199Z","t":0.15,"type":"herdr.layout","panes":{"claude-slugify":"w1:p3","codex-wordcount":"w1:p4","pi-titlecase":"w1:p5","opencode-truncate":"w1:p6"}}
+{"ts":"2026-11-25T11:20:29.167Z","t":1.11,"type":"member.uploaded","member":"codex-wordcount","box":"textkit-mixed-261125112028-codex-wordcount","ms":967,"baseline":"664083b9e9e9"}
+{"ts":"2026-11-25T11:20:29.222Z","t":1.17,"type":"member.uploaded","member":"claude-slugify","box":"textkit-mixed-261125112028-claude-slugify","ms":1023,"baseline":"664083b9e9e9"}
+{"ts":"2026-11-25T11:20:29.226Z","t":1.17,"type":"member.uploaded","member":"pi-titlecase","box":"textkit-mixed-261125112028-pi-titlecase","ms":1026,"baseline":"664083b9e9e9"}
+{"ts":"2026-11-25T11:20:29.240Z","t":1.19,"type":"member.uploaded","member":"opencode-truncate","box":"textkit-mixed-261125112028-opencode-truncate","ms":1039,"baseline":"664083b9e9e9"}
+{"ts":"2026-11-25T11:20:29.510Z","t":1.46,"type":"member.started","member":"claude-slugify","agent":"claude","provider":"ollama","model":"glm-5.3-flash:cloud"}
+{"ts":"2026-11-25T11:20:29.587Z","t":1.53,"type":"member.started","member":"codex-wordcount","agent":"codex","provider":"native","model":"(agent default)"}
+{"ts":"2026-11-25T11:20:29.601Z","t":1.55,"type":"member.started","member":"opencode-truncate","agent":"opencode","provider":"ollama","model":"kimi-k2.7-code:cloud"}
+{"ts":"2026-11-25T11:20:29.613Z","t":1.56,"type":"member.started","member":"pi-titlecase","agent":"pi","provider":"ollama","model":"kimi-k3:cloud"}
+{"ts":"2026-11-25T11:20:42.554Z","t":14.5,"type":"member.finished","member":"claude-slugify","state":"succeeded","exitCode":0,"secs":13}
+{"ts":"2026-11-25T11:20:49.099Z","t":21.05,"type":"member.finished","member":"pi-titlecase","state":"succeeded","exitCode":0,"secs":19.5}
+{"ts":"2026-11-25T11:20:49.131Z","t":21.08,"type":"member.finished","member":"codex-wordcount","state":"succeeded","exitCode":0,"secs":19.5}

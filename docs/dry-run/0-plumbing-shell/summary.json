@@ -1,0 +1,106 @@
+{
+  "runId": "textkit-plumbing-261125103942",
+  "spec": "textkit-plumbing",
+  "worker": "http://127.0.0.1:8787",
+  "snapshot": {
+    "files": 9,
+    "bytes": 10240,
+    "sha256": "de0a835e8c65ae35b3566d88e4370e99225e985c2597fd82841534b635261894",
+    "head": "",
+    "dirty": true
+  },
+  "wallSecs": 8.7,
+  "members": [
+    {
+      "id": "slugify",
+      "agent": "shell",
+      "box": "textkit-plumbing-261125103942-slugify",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 772,
+      "agentSecs": 3.1,
+      "diffstat": {
+        "files": [
+          "src/slugify.js"
+        ],
+        "added": 1,
+        "removed": 1
+      },
+      "usage": {
+        "turns": 0,
+        "toolCalls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "costUsd": null,
+        "model": null
+      }
+    },
+    {
+      "id": "wordcount",
+      "agent": "shell",
+      "box": "textkit-plumbing-261125103942-wordcount",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 760,
+      "agentSecs": 3.1,
+      "diffstat": {
+        "files": [
+          "src/wordcount.js"
+        ],
+        "added": 3,
+        "removed": 1
+      },
+      "usage": {
+        "turns": 0,
+        "toolCalls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "costUsd": null,
+        "model": null
+      }
+    },
+    {
+      "id": "titlecase",
+      "agent": "shell",
+      "box": "textkit-plumbing-261125103942-titlecase",
+      "state": "succeeded",
+      "verdict": "fail",
+      "uploadMs": 731,
+      "agentSecs": 3.1,
+      "diffstat": {
+        "files": [],
+        "added": 0,
+        "removed": 0
+      },
+      "usage": {
+        "turns": 0,
+        "toolCalls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "costUsd": null,
+        "model": null
+      }
+    }
+  ],
+  "integration": {
+    "verdict": "fail",
+    "applied": [
+      "slugify",
+      "wordcount"
+    ],
+    "conflicts": [],
+    "diffstat": {
+      "files": [
+        "src/slugify.js",
+        "src/wordcount.js"
+      ],
+      "added": 4,
+      "removed": 2
+    },
+    "exitCode": 1,
+    "tests": {
+      "pass": 10,
+      "fail": 5
+    }
+  }
+}

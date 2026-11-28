@@ -1,0 +1,41 @@
+id = "oss.herdr-cf-sandbox"
+name = "herdr-cf-sandbox"
+version = "0.1.0"
+min_herdr_version = "0.9.0"
+description = "Swarm coding agents (Claude Code, Codex, pi) across Cloudflare Sandboxes. Each member gets its own container with a snapshot of the worktree; herdr shows every remote agent's state; patches are graded, merged in a clean box and reported."
+platforms = ["macos", "linux"]
+
+# On `plugin install`: install node deps and put `cf-box` on PATH.
+# (`plugin link` skips this; run ./install.sh yourself when developing.)
+[[build]]
+command = ["bash", "install.sh"]
+
+# Start the control Worker locally (`wrangler dev`, Docker-backed containers) in a pane
+# below the focused one. Skip it when CF_BOX_URL points at a deployed Worker.
+[[actions]]
+id = "start-worker"
+title = "Start local Cloudflare Sandbox Worker"
+description = "Run `wrangler dev` for the control Worker in a new pane. Needs Docker."
+contexts = ["workspace", "pane"]
+command = ["node", "src/action.mjs"]
+
+# Launch a swarm for the focused worktree. Reads `.herdr-swarm.json` from the worktree
+# root (see examples/). The orchestrator runs in a new pane; each member gets a pane
+# that tails its sandbox and reports the remote agent's state to herdr's sidebar.
+# Suggested binding:
+#   [[keys.command]]
+#   key = "prefix+shift+s"
+#   command = "herdr plugin action invoke swarm --plugin oss.herdr-cf-sandbox"
+[[actions]]
+id = "swarm"
+title = "Swarm this worktree in Cloudflare Sandboxes"
+description = "Run the worktree's .herdr-swarm.json: one Cloudflare Sandbox per member, then grade, integrate and report."
+contexts = ["workspace", "pane"]
+command = ["node", "src/action.mjs"]
+
+[[actions]]
+id = "health"
+title = "Cloudflare Sandbox Worker health"
+description = "Print the control Worker's health and egress mode to the plugin log."
+contexts = ["workspace", "pane"]
+command = ["node", "src/action.mjs"]

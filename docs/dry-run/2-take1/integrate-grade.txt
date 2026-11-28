@@ -1,0 +1,92 @@
+$ node --test
+exit 1
+
+✔ lowercases and joins words with hyphens (9.018625ms)
+✔ strips punctuation (1.658125ms)
+✔ collapses whitespace and separators (24.748292ms)
+✔ transliterates accents (2.016042ms)
+✔ empty input gives empty slug (0.378583ms)
+✔ capitalizes each word (8.812541ms)
+✔ keeps small words lowercase mid-title (0.866833ms)
+✔ always capitalizes first and last word (32.788959ms)
+✔ normalizes shouting (0.682125ms)
+✔ preserves hyphenated parts (1.643167ms)
+✖ leaves short text alone (6.238666ms)
+✖ cuts at a word boundary and adds an ellipsis (0.485333ms)
+✖ ellipsis counts toward max (0.149416ms)
+✖ hard-cuts a single long word (1.167667ms)
+✖ trims trailing punctuation before the ellipsis (0.944292ms)
+✔ counts words case-insensitively (17.545542ms)
+✔ ignores punctuation (1.010958ms)
+✔ keeps apostrophes inside words (36.264458ms)
+✔ empty input gives empty object (0.342917ms)
+✔ keys are ordered by first appearance (1.156042ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 15
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1104.937251
+
+✖ failing tests:
+
+test at test/truncate.test.js:5:1
+✖ leaves short text alone (6.238666ms)
+  Error: truncate: not implemented
+      at truncate (file:///workspace/repo/src/truncate.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/truncate.test.js:5:52)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at test/truncate.test.js:6:1
+✖ cuts at a word boundary and adds an ellipsis (0.485333ms)
+  Error: truncate: not implemented
+      at truncate (file:///workspace/repo/src/truncate.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/truncate.test.js:6:73)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at test/truncate.test.js:7:1
+✖ ellipsis counts toward max (0.149416ms)
+  Error: truncate: not implemented
+      at truncate (file:///workspace/repo/src/truncate.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/truncate.test.js:7:52)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test/truncate.test.js:8:1
+✖ hard-cuts a single long word (1.167667ms)
+  Error: truncate: not implemented
+      at truncate (file:///workspace/repo/src/truncate.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/truncate.test.js:8:57)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test/truncate.test.js:9:1
+✖ trims trailing punctuation before the ellipsis (0.944292ms)
+  Error: truncate: not implemented
+      at truncate (file:///workspace/repo/src/truncate.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/truncate.test.js:9:75)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+

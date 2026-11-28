@@ -1,0 +1,8 @@
+{
+  "state": "failed",
+  "error": "Your access token could not be refreshed because your refresh token was already used. Please log out and sign in again.",
+  "agent": "codex",
+  "exitCode": 1,
+  "startedAt": 1795607316535,
+  "endedAt": 1795607322264
+}

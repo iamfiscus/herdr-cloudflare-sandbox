@@ -1,0 +1,40 @@
+diff --git a/src/truncate.js b/src/truncate.js
+index 3babc50..be2ac38 100644
+--- a/src/truncate.js
++++ b/src/truncate.js
+@@ -1,3 +1,34 @@
++const ELLIPSIS = "…";
++const TRAILING_JUNK = /[\s.,!?;:'"()[\]{}]+$/;
++
+ export function truncate(text, max) {
+-  throw new Error("truncate: not implemented");
++  if (text.length <= max) {
++    return text;
++  }
++
++  if (max <= 0) {
++    return "";
++  }
++
++  const available = max - ELLIPSIS.length;
++  if (available <= 0) {
++    return ELLIPSIS;
++  }
++
++  // Find the last whitespace at or before `available` so we can cut at a word
++  // boundary. The cut position is the index *after* the last kept character.
++  let cut = -1;
++  for (let i = available; i >= 1; i--) {
++    if (/\s/.test(text[i])) {
++      cut = i;
++      break;
++    }
++  }
++
++  if (cut === -1) {
++    // No word boundary found; hard-cut the first word.
++    return text.slice(0, available).replace(TRAILING_JUNK, "") + ELLIPSIS;
++  }
++
++  return text.slice(0, cut).replace(TRAILING_JUNK, "") + ELLIPSIS;
+ }

@@ -1,0 +1,29 @@
+{
+  "name": "textkit-plumbing",
+  "dir": "textkit",
+  "task": "Plumbing check: three scripted 'agents' each implement one textkit function.",
+  "members": [
+    {
+      "id": "slugify",
+      "agent": "shell",
+      "check": "node --test test/slugify.test.js",
+      "prompt": "sleep 2; cat > src/slugify.js <<'JS'\nexport function slugify(text) {\n  return text.normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');\n}\nJS\necho '{\"type\":\"done\"}'"
+    },
+    {
+      "id": "wordcount",
+      "agent": "shell",
+      "check": "node --test test/wordcount.test.js",
+      "prompt": "sleep 3; cat > src/wordcount.js <<'JS'\nexport function wordCount(text) {\n  const out = {};\n  for (const w of text.toLowerCase().match(/[a-z0-9]+(?:'[a-z0-9]+)*/g) ?? []) out[w] = (out[w] ?? 0) + 1;\n  return out;\n}\nJS\necho '{\"type\":\"done\"}'"
+    },
+    {
+      "id": "titlecase",
+      "agent": "shell",
+      "check": "node --test test/titlecase.test.js",
+      "prompt": "sleep 1; echo 'deliberately left unimplemented to prove a FAIL is recorded'"
+    }
+  ],
+  "grade": {
+    "cmd": "node --test",
+    "timeoutMs": 120000
+  }
+}

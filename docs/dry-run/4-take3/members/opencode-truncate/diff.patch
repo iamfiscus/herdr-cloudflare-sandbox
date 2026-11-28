@@ -1,0 +1,28 @@
+diff --git a/src/truncate.js b/src/truncate.js
+index 3babc50..3dc1d9b 100644
+--- a/src/truncate.js
++++ b/src/truncate.js
+@@ -1,3 +1,22 @@
+ export function truncate(text, max) {
+-  throw new Error("truncate: not implemented");
++  if (text.length <= max) return text;
++
++  const ellipsis = "…";
++  const limit = max - ellipsis.length;
++  if (limit <= 0) return ellipsis.slice(0, max);
++
++  let prefix = text.slice(0, limit);
++
++  // If the ellipsis would land in the middle of a word, back up to the previous word boundary.
++  if (text[limit] && text[limit] !== " " && !prefix.endsWith(" ")) {
++    const lastSpace = prefix.lastIndexOf(" ");
++    if (lastSpace >= 0) {
++      prefix = prefix.slice(0, lastSpace);
++    }
++  }
++
++  // Trim trailing whitespace and punctuation before the ellipsis.
++  prefix = prefix.trimEnd().replace(/\p{Punctuation}+$/u, "");
++
++  return prefix + ellipsis;
+ }

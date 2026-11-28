@@ -1,0 +1,18 @@
+diff --git a/src/slugify.js b/src/slugify.js
+index ed9be19..789ba51 100644
+--- a/src/slugify.js
++++ b/src/slugify.js
+@@ -1,3 +1,12 @@
+ export function slugify(text) {
+-  throw new Error("slugify: not implemented");
++  return String(text)
++    .normalize("NFD")
++    // strip combining marks so accented letters transliterate (Crème -> creme)
++    .replace(/\p{M}/gu, "")
++    // drop apostrophes that occur inside words (It's -> its)
++    .replace(/[''`ʼ]/g, "")
++    .toLowerCase()
++    // any run of non-alphanumeric characters becomes a single hyphen
++    .replace(/[^a-z0-9]+/g, "-")
++    .replace(/^-+|-+$/g, "");
+ }
