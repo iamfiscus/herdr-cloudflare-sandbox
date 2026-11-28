@@ -307,3 +307,18 @@ This was the last untested credential path.
 This used the current mixed spec through herdr: Codex on the plugin's ChatGPT login, plus claude/glm-5.3-flash,
 pi/kimi-k3 and opencode/inkling-2-small on Ollama. The times were claude 13.2s, codex 19.6s,
 opencode 29.3s and pi 35.5s. All 4 passed, with 20/20 merged tests, 0 conflicts and 45.7s total.
+
+## 13. Bug: long box names collided (2026-11-28)
+
+Box names were `slug(runId-memberId)` cut to 63 characters, the Durable Object name limit. On a
+long case name (`blog-the-checker-is-the-product-r3-…`), members `claude-glm-5-3` and
+`claude-glm-5-3-flash` both became `…-claude-glm-5-3`. They shared one container and worktree,
+and the runs failed with git `index.lock` errors. The rehearsal fix in §8, which raised the
+limit from 40 to 63, made this less likely without preventing it.
+
+Fix (`src/swarm.mjs` `boxNameFor`): a name that fits is unchanged. A longer name keeps a prefix
+and ends in `-<8 hex chars of sha256(full name)>`, so it is deterministic and unique in practice. As a
+backstop, `swarm()` refuses to start if any two boxes (members + integrate) still match, and
+`loadSpec` rejects member ids that are equal after slugging (`Foo`/`foo`, `x_y`/`x-y`), ids with no
+[a-z0-9] characters, and the reserved id `integrate` (unless `integrate:false`). The clash check runs before the
+run folder is created, and skips the integrate box in eval mode. There are 4 new regression tests (13 total).

@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { diffstat, memberPrompt, parseNodeTest, renderResults, resolveModel } from "../src/swarm.mjs";
+import { BOX_NAME_MAX, boxNameFor, diffstat, loadSpec, memberPrompt, parseNodeTest, renderResults, resolveModel } from "../src/swarm.mjs";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { formatEvent, parseLines, summarizeUsage } from "../src/events.mjs";
 
 const spec = {
@@ -82,4 +85,49 @@ test("formatEvent + summarizeUsage understand each agent's event stream", () => 
 
   assert.equal(formatEvent("pi", { type: "tool_execution_start", toolName: "bash", args: { command: "node --test" } }), "🔧 bash node --test");
   assert.equal(parseLines("not json")[0].type, "_raw");
+});
+
+// Regression: on a long run id, plain truncation at 63 chars gave
+// `…-claude-glm-5-3` and `…-claude-glm-5-3-flash` the same box, so two members shared a
+// container and failed with git index.lock errors.
+test("boxNameFor: long names stay distinct and within the DO name limit", () => {
+  const runId = "blog-the-checker-is-the-product-r3-261128033955";
+  const a = boxNameFor(runId, "claude-glm-5-3");
+  const b = boxNameFor(runId, "claude-glm-5-3-flash");
+  assert.notEqual(a, b);
+  for (const n of [a, b, boxNameFor(runId, "integrate")]) {
+    assert.ok(n.length <= BOX_NAME_MAX, `${n} is ${n.length} chars`);
+    assert.match(n, /^[a-z0-9-]+$/);
+    assert.doesNotMatch(n, /--|-$/);
+  }
+  assert.equal(a, boxNameFor(runId, "claude-glm-5-3"), "deterministic");
+});
+
+test("boxNameFor: short names are unchanged", () => {
+  assert.equal(boxNameFor("textkit-mixed-261127195429", "claude-slugify"), "textkit-mixed-261127195429-claude-slugify");
+});
+
+test("loadSpec rejects duplicate member ids", () => {
+  const dir = mkdtempSync(join(tmpdir(), "cfsw-spec-"));
+  const p = join(dir, "s.json");
+  const m = { id: "x", agent: "shell", prompt: "true" };
+  writeFileSync(p, JSON.stringify({ name: "n", task: "t", members: [m, m] }));
+  assert.throws(() => loadSpec(p), /member id "x" duplicates/);
+});
+
+test("loadSpec rejects ids that only differ after slugging, and reserved/empty ids", () => {
+  const dir = mkdtempSync(join(tmpdir(), "cfsw-spec-"));
+  const p = join(dir, "s.json");
+  const write = (members, extra = {}) => writeFileSync(p, JSON.stringify({ name: "n", task: "t", members, ...extra }));
+  const m = (id) => ({ id, agent: "shell", prompt: "true" });
+  write([m("Foo"), m("foo")]);
+  assert.throws(() => loadSpec(p), /duplicates/);
+  write([m("x_y"), m("x-y")]);
+  assert.throws(() => loadSpec(p), /duplicates/);
+  write([m("é")]);
+  assert.throws(() => loadSpec(p), /no \[a-z0-9\] characters/);
+  write([m("integrate")]);
+  assert.throws(() => loadSpec(p), /reserved/);
+  write([m("integrate")], { integrate: false });
+  assert.doesNotThrow(() => loadSpec(p));
 });
