@@ -18,6 +18,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 
 import { client, TERMINAL } from "./client.mjs";
 import { cfBoxCommand } from "./config.mjs";
@@ -30,6 +31,17 @@ const POLL_MS = 3_000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const slug = (s, max = 40) => s.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, max).replace(/-+$/, "");
 
+// Durable Object names are capped at 63 chars. Plain truncation made distinct members
+// collide (`…-claude-glm-5-3` vs `…-claude-glm-5-3-flash`) and share one container. So when
+// a name is too long, keep a prefix and end it with a hash of the full name.
+export const BOX_NAME_MAX = 63;
+export function boxNameFor(runId, suffix) {
+  const full = slug(`${runId}-${suffix}`, Infinity);
+  if (full.length <= BOX_NAME_MAX) return full;
+  const hash = createHash("sha256").update(full).digest("hex").slice(0, 8);
+  return `${full.slice(0, BOX_NAME_MAX - hash.length - 1).replace(/-+$/, "")}-${hash}`;
+}
+
 export function loadSpec(specPath) {
   const spec = JSON.parse(readFileSync(specPath, "utf8"));
   const base = dirname(resolve(specPath));
@@ -39,6 +51,13 @@ export function loadSpec(specPath) {
   for (const m of spec.members) {
     if (!m.id || !m.agent || !m.prompt) throw new Error(`member ${JSON.stringify(m)} needs id, agent, prompt`);
   }
+  // Compare slugged ids: "Foo" and "foo" (or "x_y" and "x-y") would land in the same box.
+  const ids = spec.members.map((m) => slug(m.id, Infinity));
+  const dup = ids.findIndex((id, i) => ids.indexOf(id) !== i);
+  if (dup >= 0) throw new Error(`member id "${spec.members[dup].id}" duplicates another id (ids are compared lowercased, with non [a-z0-9-] characters as "-")`);
+  const bad = spec.members.find((m) => !slug(m.id, Infinity));
+  if (bad) throw new Error(`member id ${JSON.stringify(bad.id)} has no [a-z0-9] characters`);
+  if (spec.integrate !== false && ids.includes("integrate")) throw new Error(`member id "integrate" is reserved for the integrate box`);
   spec.dir = spec.dir ? (isAbsolute(spec.dir) ? spec.dir : join(base, spec.dir)) : process.cwd();
   return spec;
 }
@@ -98,10 +117,16 @@ export async function swarm(specPath, opts = {}) {
   const spec = loadSpec(specPath);
   const api = client();
   const runId = `${slug(spec.name)}-${new Date().toISOString().replace(/[-:T]/g, "").slice(2, 14)}`;
+  const boxName = (m) => boxNameFor(runId, m.id);
+  const integrateBox = boxNameFor(runId, "integrate");
+  // Two members in one box share a worktree and corrupt each other's runs (git index.lock
+  // errors were the symptom). Refuse to start rather than run in a shared box. Checked before
+  // the recorder creates the run folder, so a refused run leaves nothing behind.
+  const boxes = [...spec.members.map(boxName), ...(spec.integrate === false ? [] : [integrateBox])];
+  const clash = boxes.find((b, i) => boxes.indexOf(b) !== i);
+  if (clash) throw new Error(`two boxes map to the same sandbox name "${clash}"; rename the member ids so they differ after slugging`);
   const outDir = resolve(opts.out ?? api.config.runsDir, runId);
   const rec = recorder(outDir);
-  const boxName = (m) => slug(`${runId}-${m.id}`, 63);
-  const integrateBox = slug(`${runId}-integrate`, 63);
   const useHerdr = !opts.noHerdr && herdr.inHerdr();
   const timeoutMs = spec.timeoutMs ?? 20 * 60_000;
 

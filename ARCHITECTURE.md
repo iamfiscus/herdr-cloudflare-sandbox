@@ -96,7 +96,9 @@ There is no database. Each piece of state lives where it is used:
   `integrated.patch`, `integrate-grade.txt`, `summary.json`, `RESULTS.md`. The recorder also
   adds `herdr-observer.jsonl` (herdr's own agent and pane state every 2s) and `screen.cast`.
 
-A swarm is a batch, not a tracked object. Box names are `<runId>-<member>` (≤ 63 chars).
+A swarm is a batch, not a tracked object. Box names are `<runId>-<member>`. A name over the
+63-char Durable Object limit keeps its prefix and ends in an 8-char hash of the full name
+(`boxNameFor`). A swarm refuses to start if two members would still share a box.
 Re-running a spec never touches an earlier run's boxes.
 
 ## Credentials and egress
@@ -135,8 +137,9 @@ Code's OAuth mode needs the token in its environment, so this needs per-agent wo
 3. A member that switches provider never inherits another provider's default model (`resolveModel`, tested).
 4. A reaped agent always leaves a note in `stderr.log`. A clean exit code is never manufactured silently.
 5. Nothing in `run.jsonl` contains a credential: only names, sizes, states, timings and model ids.
-6. Without `--keep`, every box a swarm created, including the integration box, is destroyed at the end.
-7. Local application of a merged patch only happens with `--apply`, and only after `git apply --check`.
+6. Every member gets its own box: names are unique or the swarm refuses to start (`boxNameFor`, tested).
+7. Without `--keep`, every box a swarm created, including the integration box, is destroyed at the end.
+8. Local application of a merged patch only happens with `--apply`, and only after `git apply --check`.
 
 ## Where to look
 
