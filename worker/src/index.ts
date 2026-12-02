@@ -54,6 +54,7 @@ const ALLOWED_HOSTS = new Set([
   "github.com",
   "registry.npmjs.org",
   "ollama.com",
+  "openrouter.ai",
   "models.dev",
 ]);
 
@@ -65,15 +66,18 @@ export interface Env {
   CLAUDE_CODE_OAUTH_TOKEN?: string;
   ANTHROPIC_API_KEY?: string;
   CODEX_AUTH_JSON_B64?: string;
+  CODEX_AUTH_JSON?: string; // raw form: deployed secrets cap at 5.1 kB and base64 of auth.json exceeds it
   OPENAI_API_KEY?: string;
   OLLAMA_BASE_URL?: string;
   OLLAMA_API_KEY?: string;
+  OPENROUTER_BASE_URL?: string;
+  OPENROUTER_API_KEY?: string;
 }
 
 type AgentName = "claude" | "codex" | "pi" | "opencode" | "shell";
 const AGENTS: AgentName[] = ["claude", "codex", "pi", "opencode", "shell"];
-type Provider = "native" | "ollama";
-const PROVIDERS: Provider[] = ["native", "ollama"];
+type Provider = "native" | "ollama" | "openrouter";
+const PROVIDERS: Provider[] = ["native", "ollama", "openrouter"];
 
 export type TaskOutcome = { state: "succeeded"; result: string } | { state: "failed"; error: string };
 export type TaskStatus =
@@ -244,20 +248,35 @@ export class SwarmSandbox extends DurableObject<Env> {
   // ---------------------------------------------------------------- agent adapters
   //
   // provider "native": the agent's own login (Claude OAuth token, ChatGPT session, ...).
-  // provider "ollama": OpenAI/Anthropic-compatible Ollama endpoint at OLLAMA_BASE_URL —
-  //   local dev: http://host.docker.internal:11434 (your signed-in daemon proxies `:cloud` models)
-  //   deployed:  https://ollama.com with OLLAMA_API_KEY (direct Ollama Cloud, no daemon)
-  // Recipes follow docs.ollama.com/integrations/{claude-code,codex,pi,opencode}.
-  get #ollama(): { base: string; key: string } {
+  // Every other provider is a GATEWAY: one base URL that speaks Anthropic Messages
+  // (`<base>/v1/messages`, for Claude Code), OpenAI Responses (`<base>/v1/responses`, for
+  // Codex) and Chat Completions (`<base>/v1/chat/completions`, for pi and OpenCode).
+  //   ollama      OLLAMA_BASE_URL. Local dev: http://host.docker.internal:11434 (your signed-in
+  //               daemon proxies `:cloud` models). Deployed: https://ollama.com + OLLAMA_API_KEY.
+  //               Recipes: docs.ollama.com/integrations/{claude-code,codex,pi,opencode}
+  //   openrouter  https://openrouter.ai/api + OPENROUTER_API_KEY. Model ids are OpenRouter slugs
+  //               (`anthropic/claude-sonnet-4.5`, `z-ai/glm-4.6`, ...).
+  //               Recipes: openrouter.ai/docs/cookbook/coding-agents/{claude-code-integration,codex-cli,opencode-integration}
+  // The per-agent provider ids end in `-cf` where the agent reserves the plain name
+  // (Codex reserves `ollama`; built-in `openrouter` providers would want their own auth files).
+  #gateway(provider: Exclude<Provider, "native">): { id: string; name: string; base: string; keyEnv: string; key: string } {
+    if (provider === "openrouter") {
+      const key = this.env.OPENROUTER_API_KEY;
+      if (!key) throw new Error("provider openrouter needs the OPENROUTER_API_KEY secret");
+      return {
+        id: "openrouter-cf", name: "OpenRouter", keyEnv: "OPENROUTER_API_KEY", key,
+        base: (this.env.OPENROUTER_BASE_URL ?? "https://openrouter.ai/api").replace(/\/$/, ""),
+      };
+    }
     return {
+      id: "ollama-cf", name: "Ollama", keyEnv: "OLLAMA_API_KEY", key: this.env.OLLAMA_API_KEY ?? "ollama",
       base: (this.env.OLLAMA_BASE_URL ?? "http://host.docker.internal:11434").replace(/\/$/, ""),
-      key: this.env.OLLAMA_API_KEY ?? "ollama",
     };
   }
 
   async #command(agent: AgentName, prompt: string, provider: Provider, model?: string): Promise<{ argv: string[]; env: Record<string, string> }> {
-    const o = this.#ollama;
-    if (provider === "ollama" && agent !== "shell" && !model) throw new Error(`provider ollama needs a model for ${agent}`);
+    const gw = provider === "native" || agent === "shell" ? undefined : this.#gateway(provider);
+    if (gw && !model) throw new Error(`provider ${provider} needs a model for ${agent}`);
     switch (agent) {
       case "claude": {
         const env: Record<string, string> = {
@@ -265,8 +284,9 @@ export class SwarmSandbox extends DurableObject<Env> {
           DISABLE_AUTOUPDATER: "1",
           IS_SANDBOX: "1", // root + --dangerously-skip-permissions requires this
         };
-        if (provider === "ollama") {
-          Object.assign(env, { ANTHROPIC_BASE_URL: o.base, ANTHROPIC_AUTH_TOKEN: o.key, ANTHROPIC_API_KEY: "" });
+        if (gw) {
+          // ANTHROPIC_API_KEY must be explicitly empty, or Claude Code sends it as x-api-key.
+          Object.assign(env, { ANTHROPIC_BASE_URL: gw.base, ANTHROPIC_AUTH_TOKEN: gw.key, ANTHROPIC_API_KEY: "" });
         } else {
           if (this.env.CLAUDE_CODE_OAUTH_TOKEN) env.CLAUDE_CODE_OAUTH_TOKEN = this.env.CLAUDE_CODE_OAUTH_TOKEN;
           if (this.env.ANTHROPIC_API_KEY) env.ANTHROPIC_API_KEY = this.env.ANTHROPIC_API_KEY;
@@ -283,17 +303,18 @@ export class SwarmSandbox extends DurableObject<Env> {
       case "codex": {
         const env: Record<string, string> = {};
         const providerArgs: string[] = [];
-        if (provider === "ollama") {
-          env.OLLAMA_API_KEY = o.key;
+        if (gw) {
+          env[gw.keyEnv] = gw.key;
           providerArgs.push(
-            "--config", 'model_provider="ollama-cf"',
-            "--config", `model_providers.ollama-cf={ name = "Ollama (herdr-cf-sandbox)", base_url = ${JSON.stringify(`${o.base}/v1`)}, wire_api = "responses", env_key = "OLLAMA_API_KEY" }`,
+            "--config", `model_provider="${gw.id}"`,
+            "--config", `model_providers.${gw.id}={ name = "${gw.name} (herdr-cf-sandbox)", base_url = ${JSON.stringify(`${gw.base}/v1`)}, wire_api = "responses", env_key = "${gw.keyEnv}" }`,
             "--config", 'web_search="disabled"',
           );
         } else {
           // ChatGPT logins ROTATE single-use refresh tokens. Use the newest auth.json any box
           // has written back (credentials DO), else the configured one. See docs/JOURNAL.md §10.
           const auth = (await credentials(this.env).getCredential("codex-auth")) ??
+            this.env.CODEX_AUTH_JSON ??
             (this.env.CODEX_AUTH_JSON_B64 ? atob(this.env.CODEX_AUTH_JSON_B64) : undefined);
           if (auth) {
             await this.#files.mkdir("/root/.codex", { recursive: true });
@@ -318,15 +339,18 @@ export class SwarmSandbox extends DurableObject<Env> {
       case "pi": {
         const env: Record<string, string> = { PI_OFFLINE: "1", PI_SKIP_VERSION_CHECK: "1", PI_TELEMETRY: "0" };
         let modelArg = model ?? this.env.PI_MODEL ?? "anthropic/claude-sonnet-4-5";
-        if (provider === "ollama") {
-          env.OLLAMA_API_KEY = o.key;
+        if (gw) {
+          env[gw.keyEnv] = gw.key;
           await this.#files.mkdir("/root/.pi/agent", { recursive: true });
           await this.#files.writeFile("/root/.pi/agent/models.json", JSON.stringify({
             providers: {
-              ollama: { baseUrl: `${o.base}/v1`, api: "openai-completions", apiKey: "$OLLAMA_API_KEY", models: [{ id: model }] },
+              // pi defaults custom models to maxTokens 16384; reasoning models (z-ai/glm-5.4 on the
+              // first real-Cloudflare run) spent all of it thinking and stopped with "length"
+              // before writing a line. 64k leaves room to think and then act.
+              [gw.id]: { baseUrl: `${gw.base}/v1`, api: "openai-completions", apiKey: `$${gw.keyEnv}`, models: [{ id: model, maxTokens: 65536 }] },
             },
           }, null, 2));
-          modelArg = `ollama/${model}`;
+          modelArg = `${gw.id}/${model}`;
         } else {
           if (this.env.CLAUDE_CODE_OAUTH_TOKEN) env.ANTHROPIC_OAUTH_TOKEN = this.env.CLAUDE_CODE_OAUTH_TOKEN;
           if (this.env.ANTHROPIC_API_KEY) env.ANTHROPIC_API_KEY = this.env.ANTHROPIC_API_KEY;
@@ -337,21 +361,21 @@ export class SwarmSandbox extends DurableObject<Env> {
       case "opencode": {
         const env: Record<string, string> = { OPENCODE_DISABLE_AUTOUPDATE: "1", OPENCODE_DISABLE_SHARE: "1" };
         let modelArg = model;
-        if (provider === "ollama") {
-          env.OLLAMA_API_KEY = o.key;
+        if (gw) {
+          env[gw.keyEnv] = gw.key;
           await this.#files.mkdir("/root/.config/opencode", { recursive: true });
           await this.#files.writeFile("/root/.config/opencode/opencode.json", JSON.stringify({
             $schema: "https://opencode.ai/config.json",
             provider: {
-              ollama: {
+              [gw.id]: {
                 npm: "@ai-sdk/openai-compatible",
-                name: "Ollama",
-                options: { baseURL: `${o.base}/v1`, apiKey: "{env:OLLAMA_API_KEY}" },
+                name: gw.name,
+                options: { baseURL: `${gw.base}/v1`, apiKey: `{env:${gw.keyEnv}}` },
                 models: { [model!]: { name: model } },
               },
             },
           }, null, 2));
-          modelArg = `ollama/${model}`;
+          modelArg = `${gw.id}/${model}`;
         } else {
           if (this.env.ANTHROPIC_API_KEY) env.ANTHROPIC_API_KEY = this.env.ANTHROPIC_API_KEY;
           if (this.env.OPENAI_API_KEY) env.OPENAI_API_KEY = this.env.OPENAI_API_KEY;
@@ -390,6 +414,10 @@ export class SwarmSandbox extends DurableObject<Env> {
       if (final === undefined) return { state: "failed", error: "pi produced no assistant message" };
       if (final.message.stopReason === "error" || final.message.stopReason === "aborted") {
         return { state: "failed", error: final.message.errorMessage ?? `pi stopped: ${final.message.stopReason}` };
+      }
+      // "length" = the reply was cut off at maxTokens: the agent stopped mid-thought, not done.
+      if (final.message.stopReason === "length") {
+        return { state: "failed", error: "pi stopped: output token limit reached before the task finished" };
       }
       const text = (final.message.content ?? [])
         .filter((b: { type: string }) => b.type === "text")
@@ -450,7 +478,7 @@ export class SwarmSandbox extends DurableObject<Env> {
         endedAt = Date.now();
         this.ctx.storage.kv.put("endedAt", endedAt);
       }
-      if (agent === "codex" && rec?.provider !== "ollama") await this.#writeBackCodexAuth();
+      if (agent === "codex" && (rec?.provider ?? "native") === "native") await this.#writeBackCodexAuth();
       return { ...(await this.#outcome(agent, exitCode)), agent, exitCode, startedAt: rec?.startedAt, endedAt };
     };
     const code = await this.#optional(EXIT_CODE);

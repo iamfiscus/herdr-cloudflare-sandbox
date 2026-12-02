@@ -4,7 +4,7 @@
   "description": "herdr plugin: run and swarm coding agents (Claude Code, Codex, pi) in Cloudflare Sandboxes",
   "scripts": {
     "dev": "wrangler dev --config worker/wrangler.jsonc --port 8799",
-    "deploy": "wrangler deploy --config worker/wrangler.jsonc",
+    "deploy": "bash scripts/deploy.sh",
     "typecheck": "tsc -p worker/tsconfig.json",
     "secrets": "bash scripts/build-dev-vars.sh",
     "test": "node --test test/*.test.mjs"

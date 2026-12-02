@@ -6,15 +6,19 @@
 #                            (never ~/.codex: refresh tokens are single-use, see JOURNAL §10)
 #   CLAUDE_CODE_OAUTH_TOKEN  $CLAUDE_CODE_OAUTH_TOKEN, else ~/.config/herdr-cf-sandbox/claude-oauth-token
 #                            (create it with: claude setup-token > that file, or paste into it)
+#   OPENROUTER_API_KEY       $OPENROUTER_API_KEY, else $cfg/openrouter-api-key
+#   OLLAMA_API_KEY           $OLLAMA_API_KEY, else $cfg/ollama-api-key (Ollama Cloud direct; the
+#                            local daemon needs no key)
 #   ANTHROPIC_API_KEY / OPENAI_API_KEY  passed through from the environment if set
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
-out="$root/worker/.dev.vars"
+out="${HERDR_CF_VARS_OUT:-$root/worker/.dev.vars}"   # scripts/deploy.sh points this at a temp file
 cfg="${HERDR_CF_CONFIG_DIR:-$HOME/.config/herdr-cf-sandbox}"
 umask 077
 
 box_token=""
-[[ -f "$out" ]] && box_token="$(sed -n 's/^BOX_TOKEN=//p' "$out")"
+box_token="${HERDR_CF_BOX_TOKEN:-}"
+[[ -z "$box_token" && -f "$out" ]] && box_token="$(sed -n 's/^BOX_TOKEN=//p' "$out")"
 [[ -n "$box_token" ]] || box_token="$(openssl rand -hex 16)"
 
 {
@@ -43,9 +47,17 @@ box_token=""
   # EGRESS_MODE=open lets containers reach the internet directly. Needed for Codex on a
   # ChatGPT login: chatgpt.com rejects requests re-originated by the Worker's fetch().
   [[ -n "${EGRESS_MODE:-}" ]] && echo "EGRESS_MODE=$EGRESS_MODE" && echo "egress: $EGRESS_MODE" >&2
+  # API keys: env var wins, else a one-line file in $cfg (mode 600). Prints names only.
+  for name in OPENROUTER_API_KEY OLLAMA_API_KEY; do
+    file="$cfg/$(echo "$name" | tr 'A-Z_' 'a-z-')"
+    val="${!name:-}"
+    [[ -z "$val" && -f "$file" ]] && val="$(tr -d ' \r\n' < "$file")"
+    if [[ -n "$val" ]]; then echo "$name=$val"; echo "$(echo "$name" | tr 'A-Z_' 'a-z '): found" >&2
+    else echo "$(echo "$name" | tr 'A-Z_' 'a-z '): none (put it in $file)" >&2; fi
+  done
   [[ -n "${ANTHROPIC_API_KEY:-}" ]] && echo "ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY" && echo "anthropic api key: from env" >&2
   [[ -n "${OPENAI_API_KEY:-}" ]] && echo "OPENAI_API_KEY=$OPENAI_API_KEY" && echo "openai api key: from env" >&2
   true
 } > "$out"
 chmod 600 "$out"
-echo "wrote $out (restart wrangler dev to pick it up)" >&2
+echo "wrote $out" >&2

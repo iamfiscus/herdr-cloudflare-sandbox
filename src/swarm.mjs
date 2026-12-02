@@ -75,6 +75,15 @@ export function resolveModel(spec, m, env = process.env) {
   return { provider, model };
 }
 
+// The run's verdict. With integration it is the merged tree's grade. In comparison mode
+// (integrate: false) there is no merged tree, so: pass if every member passed, error if
+// any member was never measured, otherwise fail. (It used to stay "error" in that mode.)
+export function overallVerdict(spec, members, integration) {
+  if (spec.integrate !== false) return integration.verdict;
+  if (members.some((m) => m.verdict === "error")) return "error";
+  return members.every((m) => m.verdict === "pass") ? "pass" : "fail";
+}
+
 export function memberPrompt(spec, m) {
   // The deterministic "shell" agent takes its prompt as a bash script, verbatim.
   if (m.agent === "shell") return m.prompt;
@@ -171,7 +180,9 @@ export async function swarm(specPath, opts = {}) {
     Object.values(members).map(async (m) => {
       try {
         m.t.uploadStart = Date.now();
-        const up = await api.upload(m.box, snap.archive);
+        const up = await api.upload(m.box, snap.archive, {
+          onRetry: (r) => rec.event("member.upload_retry", { member: m.id, ...r, error: r.error.slice(0, 200) }),
+        });
         m.t.uploaded = Date.now();
         rec.event("member.uploaded", { member: m.id, box: m.box, ms: m.t.uploaded - m.t.uploadStart, baseline: up.stdout.split("\n")[0].slice(0, 12) });
         const prompt = memberPrompt(spec, m);
@@ -265,10 +276,12 @@ export async function swarm(specPath, opts = {}) {
   }
 
   // 6. integrate ---------------------------------------------------------------------
-  let integration = { verdict: "error", applied: [], conflicts: [] };
+  let integration = { verdict: spec.integrate === false ? "skipped" : "error", applied: [], conflicts: [] };
   if (spec.integrate !== false) {
     try {
-      await api.upload(integrateBox, snap.archive);
+      await api.upload(integrateBox, snap.archive, {
+        onRetry: (r) => rec.event("integrate.upload_retry", { ...r, error: r.error.slice(0, 200) }),
+      });
       rec.event("integrate.uploaded", { box: integrateBox });
       for (const m of Object.values(members)) {
         if (!m.patch?.trim()) continue;
@@ -329,12 +342,15 @@ export async function swarm(specPath, opts = {}) {
     })),
     integration,
   };
+  summary.verdict = overallVerdict(spec, summary.members, integration);
   rec.write("summary.json", summary);
   rec.write("RESULTS.md", renderResults(summary));
-  rec.event("run.end", { verdict: integration.verdict, wallSecs: summary.wallSecs, results: join(outDir, "RESULTS.md") });
+  rec.event("run.end", { verdict: summary.verdict, wallSecs: summary.wallSecs, results: join(outDir, "RESULTS.md") });
 
   if (useHerdr) {
-    herdr.safe(() => herdr.notify(`swarm ${spec.name}: ${integration.verdict}`, `${integration.applied.length}/${spec.members.length} patches merged · ${summary.wallSecs}s`));
+    herdr.safe(() => herdr.notify(`swarm ${spec.name}: ${summary.verdict}`, spec.integrate === false
+      ? `${summary.members.filter((m) => m.verdict === "pass").length}/${spec.members.length} members passed · ${summary.wallSecs}s`
+      : `${integration.applied.length}/${spec.members.length} patches merged · ${summary.wallSecs}s`));
   }
   if (!opts.keep) {
     await Promise.all([...Object.values(members).map((m) => m.box), integrateBox].map((b) => api.kill(b).catch(() => {})));
@@ -375,11 +391,16 @@ export function renderResults(s) {
 - Snapshot: ${s.snapshot.files} files, ${s.snapshot.bytes} bytes, sha256 \`${s.snapshot.sha256.slice(0, 16)}\`, HEAD \`${s.snapshot.head}\`${s.snapshot.dirty ? " (dirty)" : ""}
 - Wall clock: **${s.wallSecs}s**
 
-## Integrated result: **${i.verdict.toUpperCase()}**
+${i.verdict === "skipped"
+  ? `## Comparison result: **${(s.verdict ?? "error").toUpperCase()}**
+
+- No merge (\`integrate: false\`): each member was graded on its own. ${s.members.filter((m) => m.verdict === "pass").length}/${s.members.length} passed.
+`
+  : `## Integrated result: **${i.verdict.toUpperCase()}**
 
 - Patches merged: ${i.applied.length ? i.applied.join(", ") : "none"}
 - Conflicts: ${i.conflicts.length ? i.conflicts.join(", ") : "none"}
-${i.tests ? `- Tests: ${i.tests.pass} pass, ${i.tests.fail} fail\n` : ""}${i.diffstat ? `- Combined diff: ${i.diffstat.files.length} files, +${i.diffstat.added}/-${i.diffstat.removed}\n` : ""}
+${i.tests ? `- Tests: ${i.tests.pass} pass, ${i.tests.fail} fail\n` : ""}${i.diffstat ? `- Combined diff: ${i.diffstat.files.length} files, +${i.diffstat.added}/-${i.diffstat.removed}\n` : ""}`}
 ## Members
 
 | member | agent | provider/model | state | verdict | agent time | diff | activity | tokens in/out | cost |

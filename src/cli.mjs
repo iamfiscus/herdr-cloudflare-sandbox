@@ -15,7 +15,7 @@ const HELP = `cf-box — coding agents in Cloudflare Sandboxes, driven from herd
 Single box
   cf-box health                         check the control Worker
   cf-box up <box> [--dir D]             upload a snapshot of worktree D (default .)
-  cf-box run <box> --agent A --prompt P [--provider native|ollama] [--model M] [--dir D] [--follow]
+  cf-box run <box> --agent A --prompt P [--provider native|ollama|openrouter] [--model M] [--dir D] [--follow]
                                         upload (if --dir) and start agent A (claude|codex|pi|opencode|shell)
   cf-box tail <box> --agent A [--label L]
                                         follow a box's agent events; inside herdr, report its

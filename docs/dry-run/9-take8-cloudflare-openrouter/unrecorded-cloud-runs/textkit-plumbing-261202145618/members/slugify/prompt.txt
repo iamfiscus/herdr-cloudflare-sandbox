@@ -1,0 +1,6 @@
+sleep 2; cat > src/slugify.js <<'JS'
+export function slugify(text) {
+  return text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+JS
+echo '{"type":"done"}'

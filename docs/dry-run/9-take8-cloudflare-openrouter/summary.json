@@ -1,0 +1,148 @@
+{
+  "runId": "textkit-openrouter-261202150800",
+  "spec": "textkit-openrouter",
+  "worker": "https://herdr-cf-sandbox.subdomain.workers.dev",
+  "snapshot": {
+    "files": 13,
+    "bytes": 10240,
+    "sha256": "6126e9d0f58621c167404e56cd8e60501b9b5d5906fd56eb0d5624f8b8411807",
+    "head": "94f5f52",
+    "dirty": true
+  },
+  "wallSecs": 457.9,
+  "members": [
+    {
+      "id": "claude-slugify",
+      "agent": "claude",
+      "provider": "openrouter",
+      "model": "anthropic/claude-haiku-5.5",
+      "box": "textkit-openrouter-261202150800-claude-slugify",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 783,
+      "agentSecs": 22.3,
+      "diffstat": {
+        "files": [
+          "src/slugify.js"
+        ],
+        "added": 7,
+        "removed": 1
+      },
+      "usage": {
+        "turns": 3,
+        "toolCalls": 2,
+        "inputTokens": 57356,
+        "outputTokens": 817,
+        "costUsd": 0.003259255,
+        "model": "anthropic/claude-haiku-5.5"
+      },
+      "result": "I implemented `slugify(text)` in `src/slugify.js`, and all 5 tests in `node --test test/slugify.test.js` pass.\n\nThe function:\n- Converts to a string, then applies NFKD normalization and strips combining accent marks, so \"Crème Brûlée\" becomes \"creme-brulee\".\n- Lowercases the result.\n- Removes apostrophes (straight and curly) without adding a separator, so \"It's\" becomes \"its\".\n- Replaces every other run of non-alphanumeric characters with a single hyphen.\n- Trims leading and trailing hyphens. Whitespace-only input gives an empty string.\n\nI changed only `src/slugify.js` and did not commit. The "
+    },
+    {
+      "id": "codex-wordcount",
+      "agent": "codex",
+      "provider": "openrouter",
+      "model": "openai/gpt-6.1-terra",
+      "box": "textkit-openrouter-261202150800-codex-wordcount",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 19795,
+      "agentSecs": 19.2,
+      "diffstat": {
+        "files": [
+          "src/wordcount.js"
+        ],
+        "added": 17,
+        "removed": 1
+      },
+      "usage": {
+        "turns": 1,
+        "toolCalls": 4,
+        "inputTokens": 46136,
+        "outputTokens": 491,
+        "costUsd": null,
+        "model": null
+      },
+      "result": "Implemented case-insensitive word counting in [wordcount.js](/workspace/repo/src/wordcount.js), including internal apostrophes.\n\nAll 5 word-count tests pass. Changes are uncommitted."
+    },
+    {
+      "id": "pi-titlecase",
+      "agent": "pi",
+      "provider": "openrouter",
+      "model": "z-ai/glm-5.4",
+      "box": "textkit-openrouter-261202150800-pi-titlecase",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 865,
+      "agentSecs": 38.3,
+      "diffstat": {
+        "files": [
+          "src/titlecase.js"
+        ],
+        "added": 57,
+        "removed": 1
+      },
+      "usage": {
+        "turns": 8,
+        "toolCalls": 9,
+        "inputTokens": 13328,
+        "outputTokens": 12471,
+        "costUsd": 0.09351624,
+        "model": "z-ai/glm-5.4"
+      },
+      "result": "Done. `node --test test/titlecase.test.js` passes (5/5), and only `src/titlecase.js` was changed.\n\n## What I implemented — `src/titlecase.js`\n\n`titleCase(text)` converts a string to English title case:\n\n- **Tokenizing**: a Unicode-aware regex finds word tokens (letters/digits with internal apostrophes, e.g. `don't`, `o'brien`), optionally joined by hyphens into a compound (`state-of-the-art`). Everything else (whitespace, punctuation) is left untouched, so spacing and punctuation are preserved.\n- **Per-word rule**: each word (and each hyphen-separated part) is capitalized with the rest lowerca"
+    },
+    {
+      "id": "opencode-truncate",
+      "agent": "opencode",
+      "provider": "openrouter",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "box": "textkit-openrouter-261202150800-opencode-truncate",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 759,
+      "agentSecs": 429.5,
+      "diffstat": {
+        "files": [
+          "src/truncate.js"
+        ],
+        "added": 16,
+        "removed": 1
+      },
+      "usage": {
+        "turns": 3,
+        "toolCalls": 2,
+        "inputTokens": 3805,
+        "outputTokens": 341,
+        "costUsd": 0,
+        "model": null
+      },
+      "result": "Implemented `truncate(text, max)` in `src/truncate.js` to respect the max length including the ellipsis, cut at word boundaries, hard-cut long single words, and trim trailing whitespace/punctuation. All 5 tests pass."
+    }
+  ],
+  "integration": {
+    "verdict": "pass",
+    "applied": [
+      "claude-slugify",
+      "codex-wordcount",
+      "pi-titlecase",
+      "opencode-truncate"
+    ],
+    "conflicts": [],
+    "diffstat": {
+      "files": [
+        "src/slugify.js",
+        "src/titlecase.js",
+        "src/truncate.js",
+        "src/wordcount.js"
+      ],
+      "added": 97,
+      "removed": 4
+    },
+    "exitCode": 0,
+    "tests": {
+      "pass": 20,
+      "fail": 0
+    }
+  }
+}

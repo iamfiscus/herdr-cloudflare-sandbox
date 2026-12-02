@@ -1,0 +1,27 @@
+diff --git a/src/truncate.js b/src/truncate.js
+index 3babc50..bb0826b 100644
+--- a/src/truncate.js
++++ b/src/truncate.js
+@@ -1,3 +1,21 @@
++const ELLIPSIS = "…";
++const TRAILING_PUNCTUATION = /[\s.,!?;:…]+$/u;
++
+ export function truncate(text, max) {
+-  throw new Error("truncate: not implemented");
++  const source = typeof text === "string" ? text : String(text);
++  const limit = Math.max(0, Math.floor(max));
++
++  if (source.length <= limit) return source;
++  if (limit === 0) return "";
++
++  const slice = source.slice(0, limit);
++  const boundary = slice.search(/\s+\S*$/u);
++
++  if (boundary !== -1) {
++    const head = slice.slice(0, boundary).replace(TRAILING_PUNCTUATION, "");
++    if (head.length > 0) return head + ELLIPSIS;
++  }
++
++  const hardCut = source.slice(0, limit - 1).replace(/[.,!?;:…]+$/u, "");
++  return (hardCut.length > 0 ? hardCut : source.slice(0, limit - 1)) + ELLIPSIS;
+ }

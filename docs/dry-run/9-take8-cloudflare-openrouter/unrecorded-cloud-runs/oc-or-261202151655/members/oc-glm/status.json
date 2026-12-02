@@ -1,0 +1,8 @@
+{
+  "state": "succeeded",
+  "result": "Implemented `truncate(text, max)` in `src/truncate.js`; `node --test test/truncate.test.js` passes (5/5). Changes are uncommitted and limited to that one file.\n\n- **Short text:** returned unchanged when it fits within `max`.\n- **Ellipsis:** a single `…` is reserved from the budget, so the result is never longer than `max`.\n- **Word boundary:** if the cut lands mid-word, it backs off to the previous word and trims trailing whitespace and punctuation.\n- **Long word:** if there is no earlier word to back off to, it hard-cuts the word and appends the ellipsis.\n\nBeyond what the tests require, I added three behaviours of my own:\n- Non-string `text` or non-finite `max` throws a `TypeError`, and a fractional `max` is floored.\n- A `max` of 0 or less returns `\"\"`.\n- A cut that would split an emoji in half drops the broken half instead of emitting a lone surrogate.",
+  "agent": "opencode",
+  "exitCode": 0,
+  "startedAt": 1796224616533,
+  "endedAt": 1796224913424
+}

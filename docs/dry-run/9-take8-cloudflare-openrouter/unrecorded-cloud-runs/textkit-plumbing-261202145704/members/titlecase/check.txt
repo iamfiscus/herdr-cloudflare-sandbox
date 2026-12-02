@@ -1,0 +1,77 @@
+$ node --test test/titlecase.test.js
+exit 1
+
+✖ capitalizes each word (1.449597ms)
+✖ keeps small words lowercase mid-title (0.217587ms)
+✖ always capitalizes first and last word (0.17356ms)
+✖ normalizes shouting (0.185368ms)
+✖ preserves hyphenated parts (0.148934ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 124.653418
+
+✖ failing tests:
+
+test at test/titlecase.test.js:5:1
+✖ capitalizes each word (1.449597ms)
+  Error: titleCase: not implemented
+      at titleCase (file:///workspace/repo/src/titlecase.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/titlecase.test.js:5:50)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+
+test at test/titlecase.test.js:6:1
+✖ keeps small words lowercase mid-title (0.217587ms)
+  Error: titleCase: not implemented
+      at titleCase (file:///workspace/repo/src/titlecase.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/titlecase.test.js:6:66)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+test at test/titlecase.test.js:7:1
+✖ always capitalizes first and last word (0.17356ms)
+  Error: titleCase: not implemented
+      at titleCase (file:///workspace/repo/src/titlecase.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/titlecase.test.js:7:67)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+
+test at test/titlecase.test.js:8:1
+✖ normalizes shouting (0.185368ms)
+  Error: titleCase: not implemented
+      at titleCase (file:///workspace/repo/src/titlecase.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/titlecase.test.js:8:48)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+
+test at test/titlecase.test.js:9:1
+✖ preserves hyphenated parts (0.148934ms)
+  Error: titleCase: not implemented
+      at titleCase (file:///workspace/repo/src/titlecase.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/titlecase.test.js:9:55)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+

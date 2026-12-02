@@ -1,0 +1,148 @@
+{
+  "runId": "textkit-openrouter-261202144357",
+  "spec": "textkit-openrouter",
+  "worker": "http://127.0.0.1:8799",
+  "snapshot": {
+    "files": 13,
+    "bytes": 10240,
+    "sha256": "2424a896d4d3b189f1c529209b48426e3cc573325136857cdc5fa0a3c807b599",
+    "head": "94f5f52",
+    "dirty": true
+  },
+  "wallSecs": 95.9,
+  "members": [
+    {
+      "id": "claude-slugify",
+      "agent": "claude",
+      "provider": "openrouter",
+      "model": "anthropic/claude-haiku-5.5",
+      "box": "textkit-openrouter-261202144357-claude-slugify",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 877,
+      "agentSecs": 12.7,
+      "diffstat": {
+        "files": [
+          "src/slugify.js"
+        ],
+        "added": 8,
+        "removed": 1
+      },
+      "usage": {
+        "turns": 3,
+        "toolCalls": 2,
+        "inputTokens": 57661,
+        "outputTokens": 1088,
+        "costUsd": 0.0017998799999999998,
+        "model": "anthropic/claude-haiku-5.5"
+      },
+      "result": "I implemented `slugify(text)` in `src/slugify.js`, and `node --test test/slugify.test.js` passes all 5 tests.\n\nThe function normalizes to NFKD and strips combining marks, so accents are transliterated (`é` becomes `e`). It lowercases, then removes apostrophes so `It's` becomes `its` rather than splitting into two words. Any run of other non-letter, non-digit characters becomes a single hyphen, and leading or trailing hyphens are trimmed. Letters and digits are matched with Unicode `\\p{L}` and `\\p{N}`, so non-Latin scripts are kept rather than dropped.\n\nI edited only `src/slugify.js`, used no d"
+    },
+    {
+      "id": "codex-wordcount",
+      "agent": "codex",
+      "provider": "openrouter",
+      "model": "openai/gpt-6.1-terra",
+      "box": "textkit-openrouter-261202144357-codex-wordcount",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 845,
+      "agentSecs": 31.9,
+      "diffstat": {
+        "files": [
+          "src/wordcount.js"
+        ],
+        "added": 12,
+        "removed": 1
+      },
+      "usage": {
+        "turns": 1,
+        "toolCalls": 4,
+        "inputTokens": 46144,
+        "outputTokens": 486,
+        "costUsd": null,
+        "model": null
+      },
+      "result": "Implemented `wordCount` in [wordcount.js](/workspace/repo/src/wordcount.js). All five word count tests pass."
+    },
+    {
+      "id": "pi-titlecase",
+      "agent": "pi",
+      "provider": "openrouter",
+      "model": "z-ai/glm-5.4",
+      "box": "textkit-openrouter-261202144357-pi-titlecase",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 883,
+      "agentSecs": 85.5,
+      "diffstat": {
+        "files": [
+          "src/titlecase.js"
+        ],
+        "added": 78,
+        "removed": 1
+      },
+      "usage": {
+        "turns": 10,
+        "toolCalls": 13,
+        "inputTokens": 15716,
+        "outputTokens": 25854,
+        "costUsd": 0.17358272,
+        "model": "z-ai/glm-5.4"
+      },
+      "result": "Done. Only `src/titlecase.js` was changed; nothing committed.\n\n## Summary\n\n**`src/titlecase.js`** — implemented `titleCase(text)` in plain ES-module JavaScript with no dependencies. `node --test test/titlecase.test.js` passes (5/5).\n\nBehavior:\n- **Capitalizes each word** – the first letter is uppercased and the rest lowercased, so `WAR AND PEACE` → `War and Peace`.\n- **Small words** (articles, coordinating conjunctions, short prepositions: *a, an, the, and, but, or, nor, for, yet, so, as, at, by, if, in, of, off, on, out, per, to, up, v, via, vs*) stay lowercase mid-title, but the **first and "
+    },
+    {
+      "id": "opencode-truncate",
+      "agent": "opencode",
+      "provider": "openrouter",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "box": "textkit-openrouter-261202144357-opencode-truncate",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 845,
+      "agentSecs": 88.7,
+      "diffstat": {
+        "files": [
+          "src/truncate.js"
+        ],
+        "added": 20,
+        "removed": 2
+      },
+      "usage": {
+        "turns": 4,
+        "toolCalls": 3,
+        "inputTokens": 9581,
+        "outputTokens": 420,
+        "costUsd": 0,
+        "model": null
+      },
+      "result": "Implemented `truncate` in `src/truncate.js`: reserves space for the ellipsis, cuts at word boundaries when possible, hard-cuts long words, and trims trailing whitespace/punctuation. All 5 tests pass."
+    }
+  ],
+  "integration": {
+    "verdict": "pass",
+    "applied": [
+      "claude-slugify",
+      "codex-wordcount",
+      "pi-titlecase",
+      "opencode-truncate"
+    ],
+    "conflicts": [],
+    "diffstat": {
+      "files": [
+        "src/slugify.js",
+        "src/titlecase.js",
+        "src/truncate.js",
+        "src/wordcount.js"
+      ],
+      "added": 118,
+      "removed": 5
+    },
+    "exitCode": 0,
+    "tests": {
+      "pass": 20,
+      "fail": 0
+    }
+  }
+}

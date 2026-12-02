@@ -1,8 +1,10 @@
-// Run INSIDE a sandbox (cf-box exec <box> "node scripts/probe-ollama.mjs <base> <model>")
-// to check which Ollama API surfaces each agent needs are reachable:
+// Check which API surfaces each agent needs are reachable on a gateway (Ollama or OpenRouter):
 //   /v1/chat/completions (pi, opencode)  /v1/responses (codex)  /v1/messages (claude)
+// Run it INSIDE a sandbox to test the container's path, or locally to test a key/model:
+//   node scripts/probe-gateway.mjs http://host.docker.internal:11434 kimi-k3:cloud
+//   OPENROUTER_API_KEY=... node scripts/probe-gateway.mjs https://openrouter.ai/api anthropic/claude-haiku-4.5
 const [base = "http://host.docker.internal:11434", model = "glm-5.3-flash:cloud"] = process.argv.slice(2);
-const key = process.env.OLLAMA_API_KEY ?? "ollama";
+const key = (base.includes("openrouter.ai") ? process.env.OPENROUTER_API_KEY : process.env.OLLAMA_API_KEY) ?? "ollama";
 const h = { "content-type": "application/json", authorization: `Bearer ${key}` };
 const probe = async (name, path, body, extra = {}) => {
   const t = Date.now();

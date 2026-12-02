@@ -1,0 +1,17 @@
+$ node --test test/titlecase.test.js
+exit 0
+
+✔ capitalizes each word (2.88399ms)
+✔ keeps small words lowercase mid-title (0.19305ms)
+✔ always capitalizes first and last word (0.176956ms)
+✔ normalizes shouting (0.142844ms)
+✔ preserves hyphenated parts (0.162474ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 93.166911
+
