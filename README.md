@@ -3,7 +3,7 @@
 **Swarm coding agents across Cloudflare Sandboxes, driven from [herdr](https://herdr.dev).**
 
 One task, N agents, N isolated containers. Each member (Claude Code, Codex, pi or OpenCode,
-on its own login or on Ollama cloud models) gets a byte-identical snapshot of your worktree
+on its own login, on Ollama cloud models, or on any OpenRouter model) gets a byte-identical snapshot of your worktree
 in its own Cloudflare Sandbox. herdr shows every remote agent in its sidebar as
 working → done. When they finish, each patch is graded in its own box, all patches are
 merged in a clean box, and the merged tree is tested. Everything is recorded:
@@ -11,10 +11,10 @@ a timestamped `run.jsonl`, per-member events and diffs, `summary.json` and `RESU
 
 ![swarm dry run in herdr](docs/assets/swarm-take6.gif)
 
-> Status: **0.1, local dry run verified.** The control Worker runs under `wrangler dev`, with
-> real Sandbox SDK containers in Docker. The same Worker deploys with `npm run deploy`,
-> but this build has not yet been run against a deployed Worker. See
-> [docs/dry-run.md](docs/dry-run.md) for exactly what was tested and what failed.
+> Status: **0.2, verified on real Cloudflare Sandboxes.** A deployed Worker with egress `allowlist`
+> ran the four-agent swarm on OpenRouter: 4/4 members, 20/20 merged tests ([take 8](docs/dry-run.md)).
+> Native logins (Claude token, ChatGPT) are verified locally under `wrangler dev` but not yet on
+> Cloudflare. See [docs/dry-run.md](docs/dry-run.md) for exactly what was tested and what failed.
 
 ## How it works
 
@@ -40,6 +40,8 @@ and the build history (bugs included) in [docs/JOURNAL.md](docs/JOURNAL.md).
 - At least one way for agents to reach a model:
   - **Ollama** (easiest): a signed-in local daemon (`ollama signin`) proxies `:cloud` models
     into the containers, or set `OLLAMA_API_KEY` to use Ollama Cloud directly
+  - **OpenRouter**: one key for every agent, saved as `~/.config/herdr-cf-sandbox/openrouter-api-key`
+    or `$OPENROUTER_API_KEY` ([docs/models.md](docs/models.md#openrouter))
   - Claude: `claude setup-token` → `~/.config/herdr-cf-sandbox/claude-oauth-token`, or `ANTHROPIC_API_KEY`
   - Codex: a **dedicated** login, `mkdir -p ~/.config/herdr-cf-sandbox/codex-home && CODEX_HOME=~/.config/herdr-cf-sandbox/codex-home codex login` (Codex will not create the directory), or `OPENAI_API_KEY`.
     Never copy your own `~/.codex/auth.json`; see [the incident](docs/JOURNAL.md#10-incident-borrowing-a-chatgpt-login-broke-the-users-local-codex).
@@ -101,6 +103,7 @@ Examples in [`examples/`](examples):
 | `swarm.shell.json` | plumbing only: scripted bash "agents", no models, one deliberate FAIL |
 | `swarm.mixed.json` | four agents, four slices; codex on a native login, the rest on Ollama |
 | `swarm.ollama.json` | all four agents on Ollama cloud models |
+| `swarm.openrouter.json` | all four agents on OpenRouter models (verified on real Cloudflare) |
 | `swarm.native.json` | agents on their own logins / API keys |
 | `swarm.model-eval.json` | one agent, whole task, a different model per member: a model shoot-out |
 
@@ -110,7 +113,7 @@ For evals, override models per run without editing specs: `CF_SWARM_PROVIDER`,
 ## CLI
 
 ```text
-cf-box health | up <box> | run <box> --agent A --prompt P [--provider P] [--model M] [--follow]
+cf-box health | up <box> | run <box> --agent A --prompt P [--provider native|ollama|openrouter] [--model M] [--follow]
 cf-box tail <box> --agent A | status <box> | diff <box> | pull <box> | exec <box> <cmd> | kill <box>
 cf-box swarm <spec> [--plan] [--keep] [--apply] [--no-herdr] [--verbose] [--out DIR]
 ```
@@ -118,13 +121,23 @@ cf-box swarm <spec> [--plan] [--keep] [--apply] [--no-herdr] [--verbose] [--out 
 ## Deploying the Worker
 
 ```bash
-npx wrangler secret put BOX_TOKEN --config worker/wrangler.jsonc
-npx wrangler secret put OLLAMA_API_KEY --config worker/wrangler.jsonc     # and set vars.OLLAMA_BASE_URL = "https://ollama.com"
-npm run deploy
-echo '{"url":"https://herdr-cf-sandbox.<you>.workers.dev","token":"<BOX_TOKEN>"}' > ~/.config/herdr-cf-sandbox/config.json
+npx wrangler login
+npm run deploy                                   # or: EGRESS_MODE=open npm run deploy (needed for ChatGPT logins)
+set -a; . ~/.config/herdr-cf-sandbox/deployed.env; set +a
+cf-box health                                    # {"ok":true,"egress":"allowlist"}
+cf-box swarm examples/swarm.openrouter.json
 ```
 
-Containers require the Workers Paid plan. Untested in this release.
+`scripts/deploy.sh` does the following:
+- collects the same credentials as `npm run secrets` and uploads them with `wrangler deploy --secrets-file`,
+  using a temp file that is deleted afterwards;
+- creates a separate `BOX_TOKEN` for the deployed Worker;
+- points Ollama at `https://ollama.com`;
+- saves the Worker URL and token to `~/.config/herdr-cf-sandbox/deployed.env` (mode 600).
+
+Containers require the Workers Paid plan. The first container starts right after a deploy can return a
+5xx while the image rolls out. `cf-box` retries those automatically.
+To record against the deployed Worker, source `deployed.env`, then run `demo/record.sh <spec>`.
 
 ## Recording a demo
 

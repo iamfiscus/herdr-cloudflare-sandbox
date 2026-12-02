@@ -10,6 +10,20 @@ export class BoxError extends Error {
   }
 }
 
+// Retry 5xx (server-side, e.g. a container that failed to start) with backoff; never 4xx.
+export async function withRetry(fn, onRetry, { attempts = 4, baseMs = 2_000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+  for (let i = 1; ; i++) {
+    try {
+      return await fn();
+    } catch (err) {
+      if (i >= attempts || !(err instanceof BoxError) || err.status < 500) throw err;
+      const ms = baseMs * 2 ** (i - 1);
+      onRetry?.({ attempt: i, delayMs: ms, error: err.message });
+      await sleep(ms);
+    }
+  }
+}
+
 export function client(config = loadConfig()) {
   const call = async (method, path, { body, headers = {}, raw = false } = {}) => {
     const res = await fetch(`${config.url}${path}`, {
@@ -27,8 +41,11 @@ export function client(config = loadConfig()) {
   return {
     config,
     health: async () => (await fetch(`${config.url}/health`)).json(),
-    upload: (name, archive) =>
-      call("POST", `${box(name)}/upload`, { body: archive, headers: { "content-type": "application/gzip" } }),
+    // Upload replaces the box's repo from scratch, so it is safe to repeat. On a deployed
+    // Worker the first container starts after a fresh deploy can fail with a 5xx
+    // "internal error" while the image rolls out (seen on the first real-Cloudflare run).
+    upload: (name, archive, { onRetry } = {}) =>
+      withRetry(() => call("POST", `${box(name)}/upload`, { body: archive, headers: { "content-type": "application/gzip" } }), onRetry),
     start: (name, agent, prompt, { provider, model } = {}) =>
       call("POST", `${box(name)}/task`, { body: JSON.stringify({ agent, prompt, provider, model }), headers: { "content-type": "application/json" } }),
     status: (name) => call("GET", `${box(name)}/task`),

@@ -16,7 +16,7 @@ patches merged with zero conflicts, and the merged tree passed **20/20 tests in 
 | Agents in image | claude-code 2.1.332 · codex 0.172.0 · pi 1.6.0 · opencode 1.19.6 |
 | Models | Ollama cloud through the host's signed-in daemon (`http://host.docker.internal:11434`) |
 | Task | `examples/textkit`: 4 stub functions, 20 failing tests; one function per agent |
-| Not tested | a deployed Worker; `EGRESS_MODE=allowlist` end to end |
+| Real Cloudflare (2026-12-02) | deployed Worker, egress `allowlist`, OpenRouter: **PASS 4/4, 20/20** (take 8); see JOURNAL §14 |
 | Follow-up (2026-11-27) | native logins for all agents: PASS 20/20 in 59.9s (`runs/native`); see JOURNAL §12 |
 
 ## Final take (take 5): PASS
@@ -64,6 +64,8 @@ Each failure below became a fix. Details are in [JOURNAL.md](JOURNAL.md).
 | 5 | take 4 (herdr, all Ollama) | 77.2s | 15/20 | 3/4 | `ollama` is a reserved Codex provider id → renamed `ollama-cf` |
 | 6 | **take 5 (herdr, all Ollama)** | **64.1s** | **20/20** | **4/4 PASS** | - |
 | 7 | **take 6 (herdr, Codex on ChatGPT login + Inkling 2 Small)** | **45.7s** | **20/20** | **4/4 PASS** | the plugin's own Codex login works under herdr; video `video/take6-codex-native.mp4` |
+| 8 | **take 7 (herdr, all OpenRouter, local)** | **95.9s** | **20/20** | **4/4 PASS** | OpenRouter works for all four agents; video `video/take7-openrouter-local.mp4` |
+| 9 | **take 8 (herdr, all OpenRouter, real Cloudflare, egress allowlist)** | **457.9s** | **20/20** | **4/4 PASS** | first run on real Cloudflare Sandboxes; OpenCode's 430s is model reasoning (JOURNAL §14); video `video/take8-cloudflare-openrouter.mp4` |
 
 Codex on a native ChatGPT login passed in take 1 (22.5s). Claude Code, pi and OpenCode each
 passed on Ollama cloud models in every take where their model was live.
@@ -103,9 +105,9 @@ CF_SWARM_PROVIDER=ollama cf-box swarm examples/swarm.mixed.json --no-herdr
 
 ## Honest limits of this dry run
 
-- **Local only.** Real Sandbox SDK and real container image, but under `wrangler dev` with Docker,
-  not on Cloudflare's network. Egress was `open`. The `allowlist` path was exercised only up to
-  the ChatGPT block page.
+- **Takes 0-7 ran locally** under `wrangler dev` with Docker. Take 8 (2026-12-02) ran on real
+  Cloudflare Sandboxes with egress `allowlist`, all agents on OpenRouter. Native logins (Claude
+  token, ChatGPT login) have not yet run on real Cloudflare. ChatGPT is expected to need `EGRESS_MODE=open`.
 - **x86 under Rosetta.** Agent timings include emulation overhead. The OpenCode exit hang may be
   emulation-specific.
 - **A tiny, perfectly separable task.** Four functions in four files with no shared code: the

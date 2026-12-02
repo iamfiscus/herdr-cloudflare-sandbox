@@ -1,0 +1,37 @@
+{
+  "name": "oc-or",
+  "dir": "~/dev/oss/herdr/herdr-cloudflare-sandbox/examples/textkit",
+  "task": "Implement the textkit library (see README.md). Each function in src/ is a stub that throws; the tests in test/ define the required behavior.",
+  "rules": [
+    "Only edit the one source file you are assigned. Do not modify any test file or any other member's file.",
+    "Use plain modern JavaScript (ES modules, no dependencies)."
+  ],
+  "defaults": {
+    "provider": "openrouter"
+  },
+  "integrate": false,
+  "timeoutMs": 900000,
+  "members": [
+    {
+      "id": "oc-deepseek",
+      "agent": "opencode",
+      "prompt": "Implement truncate(text, max) in src/truncate.js. Make `node --test test/truncate.test.js` pass.",
+      "check": "node --test test/truncate.test.js",
+      "model": "deepseek/deepseek-v4.1-flash-1017"
+    },
+    {
+      "id": "oc-minimax",
+      "agent": "opencode",
+      "prompt": "Implement truncate(text, max) in src/truncate.js. Make `node --test test/truncate.test.js` pass.",
+      "check": "node --test test/truncate.test.js",
+      "model": "minimax/minimax-m3.1-flash"
+    },
+    {
+      "id": "oc-glm",
+      "agent": "opencode",
+      "prompt": "Implement truncate(text, max) in src/truncate.js. Make `node --test test/truncate.test.js` pass.",
+      "check": "node --test test/truncate.test.js",
+      "model": "z-ai/glm-5.4"
+    }
+  ]
+}

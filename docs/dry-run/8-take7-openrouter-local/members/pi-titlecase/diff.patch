@@ -1,0 +1,86 @@
+diff --git a/src/titlecase.js b/src/titlecase.js
+index 507baad..b8fe64a 100644
+--- a/src/titlecase.js
++++ b/src/titlecase.js
+@@ -1,3 +1,80 @@
++// Title-cases text: every word is capitalized (first letter uppercased, the
++// rest lowercased, so SHOUTING is normalized too), except for small words
++// (articles, coordinating conjunctions and short prepositions), which stay
++// lowercase unless they are the first or last word of the text.
++//
++// Hyphenated compounds keep their hyphens: their first and last parts are
++// capitalized and small words in between stay lowercase
++// ("state-of-the-art" -> "State-of-the-Art"). The original whitespace and
++// punctuation are preserved.
++
++const SMALL_WORDS = new Set([
++  // articles
++  "a", "an", "the",
++  // coordinating conjunctions
++  "and", "but", "or", "nor", "for", "yet", "so",
++  // short prepositions and other small words ("vs." and "v." lose their
++  // period when the surrounding punctuation is stripped below)
++  "as", "at", "by", "if", "in", "of", "off", "on", "out", "per", "to", "up",
++  "v", "via", "vs",
++]);
++
++const ANY_LETTER = /\p{L}/u;
++// Leading/trailing non-letters (quotes, brackets, punctuation...) around a word.
++const EDGE_NON_LETTERS = /^[\P{L}]+|[\P{L}]+$/gu;
++
++// Lowercases a hyphen-separated part and uppercases its first letter. Parts
++// without letters (digits, empty segments next to repeated hyphens) are left
++// unchanged, and so is a letter suffix attached to a number ("42nd").
++function capitalizePart(part) {
++  return part
++    .toLowerCase()
++    .replace(/^[^\p{L}\p{N}]*\p{L}/u, (prefix) => prefix.toUpperCase());
++}
++
++function isSmallWord(part) {
++  return SMALL_WORDS.has(part.replace(EDGE_NON_LETTERS, "").toLowerCase());
++}
++
++function titleCaseWord(word, isFirstWord, isLastWord) {
++  const parts = word.split("-");
++  const letteredParts = parts
++    .map((part, index) => (ANY_LETTER.test(part) ? index : -1))
++    .filter((index) => index !== -1);
++
++  // The parts that are always capitalized: the ends of a hyphenated compound,
++  // or (for a plain word) the first and last words of the text.
++  const isCompound = letteredParts.length > 1;
++  const alwaysCapitalized = (index) =>
++    isCompound
++      ? index === letteredParts[0] || index === letteredParts.at(-1)
++      : isFirstWord || isLastWord;
++
++  return parts
++    .map((part, index) =>
++      isSmallWord(part) && !alwaysCapitalized(index)
++        ? part.toLowerCase()
++        : capitalizePart(part),
++    )
++    .join("-");
++}
++
+ export function titleCase(text) {
+-  throw new Error("titleCase: not implemented");
++  if (typeof text !== "string") {
++    throw new TypeError(`titleCase: expected a string, received ${typeof text}`);
++  }
++
++  // Split into alternating runs: words and the whitespace between them.
++  const tokens = text.split(/(\s+)/);
++  const isWord = tokens.map((token) => ANY_LETTER.test(token));
++  const firstWord = isWord.indexOf(true);
++  const lastWord = isWord.lastIndexOf(true);
++
++  return tokens
++    .map((token, index) =>
++      isWord[index]
++        ? titleCaseWord(token, index === firstWord, index === lastWord)
++        : token,
++    )
++    .join("");
+ }

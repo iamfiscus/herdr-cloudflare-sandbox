@@ -25,6 +25,7 @@ STAMP="$(date +%Y%m%d-%H%M%S)"
 CAST="$OUT/swarm-$STAMP.cast"
 export HERDR_CF_RUNS_DIR="$REPO/runs/dryrun"
 export PATH="$REPO/bin:$PATH"   # herdr server + plugin actions inherit this: panes show plain `cf-box`
+export HERDR_CF_SWARM_SPEC="$SPEC"   # the swarm action reads it, so the recorded run uses $SPEC too
 mkdir -p "$OUT" "$HERDR_CF_RUNS_DIR" "$DEMO_HOME"
 
 h() { HOME="$DEMO_HOME" herdr --session "$SESSION" "$@"; }

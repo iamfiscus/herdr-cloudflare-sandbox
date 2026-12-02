@@ -1,0 +1,74 @@
+{
+  "runId": "textkit-plumbing-261202145618",
+  "spec": "textkit-plumbing",
+  "worker": "https://herdr-cf-sandbox.subdomain.workers.dev",
+  "snapshot": {
+    "files": 13,
+    "bytes": 10240,
+    "sha256": "bea01f29653fc80d334e215f61f822c72b4abeb48c95c56698543d4953c0bec9",
+    "head": "94f5f52",
+    "dirty": true
+  },
+  "wallSecs": 27.8,
+  "members": [
+    {
+      "id": "slugify",
+      "agent": "shell",
+      "provider": "native",
+      "model": null,
+      "box": "textkit-plumbing-261202145618-slugify",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 22675,
+      "agentSecs": 3.2,
+      "diffstat": {
+        "files": [
+          "src/slugify.js"
+        ],
+        "added": 1,
+        "removed": 1
+      },
+      "usage": {
+        "turns": 0,
+        "toolCalls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "costUsd": null,
+        "model": null
+      }
+    },
+    {
+      "id": "wordcount",
+      "agent": "shell",
+      "provider": "native",
+      "model": null,
+      "box": "textkit-plumbing-261202145618-wordcount",
+      "state": "error",
+      "verdict": "error",
+      "uploadMs": null,
+      "agentSecs": null,
+      "diffstat": null,
+      "usage": null,
+      "error": "POST /sandboxes/textkit-plumbing-261202145618-wordcount/upload -> 500: sandbox request failed: internal error; reference = mm79dsbu24ut7iaqfddug2sl"
+    },
+    {
+      "id": "titlecase",
+      "agent": "shell",
+      "provider": "native",
+      "model": null,
+      "box": "textkit-plumbing-261202145618-titlecase",
+      "state": "error",
+      "verdict": "error",
+      "uploadMs": null,
+      "agentSecs": null,
+      "diffstat": null,
+      "usage": null,
+      "error": "POST /sandboxes/textkit-plumbing-261202145618-titlecase/upload -> 500: sandbox request failed: internal error; reference = 0hic85tg3grvlgfkm73kri1m"
+    }
+  ],
+  "integration": {
+    "verdict": "error",
+    "applied": [],
+    "conflicts": []
+  }
+}

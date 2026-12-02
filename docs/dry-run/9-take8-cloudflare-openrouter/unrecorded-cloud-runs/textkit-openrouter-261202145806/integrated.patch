@@ -1,0 +1,58 @@
+diff --git a/src/slugify.js b/src/slugify.js
+index ed9be19..f6cb62f 100644
+--- a/src/slugify.js
++++ b/src/slugify.js
+@@ -1,3 +1,9 @@
+ export function slugify(text) {
+-  throw new Error("slugify: not implemented");
++  return String(text)
++    .normalize("NFKD")
++    .replace(/\p{M}/gu, "") // drop combining accent marks after decomposition
++    .toLowerCase()
++    .replace(/['’]/g, "") // apostrophes vanish rather than becoming separators
++    .replace(/[^a-z0-9]+/g, "-") // any other run of non-alphanumerics becomes one hyphen
++    .replace(/^-+|-+$/g, "");
+ }
+diff --git a/src/truncate.js b/src/truncate.js
+index 3babc50..5131852 100644
+--- a/src/truncate.js
++++ b/src/truncate.js
+@@ -1,3 +1,17 @@
+ export function truncate(text, max) {
+-  throw new Error("truncate: not implemented");
++  if (text.length <= max) return text;
++
++  const ellipsis = "…";
++  if (max <= 0) return "";
++  if (max <= ellipsis.length) return ellipsis.slice(0, max);
++
++  let cut = text.slice(0, max - ellipsis.length);
++
++  if (cut.length < text.length && /\S/.test(text[cut.length])) {
++    const lastSpace = cut.search(/\s\S*$/);
++    if (lastSpace >= 0) cut = cut.slice(0, lastSpace);
++  }
++
++  cut = cut.replace(/[\s.,;:!?-]+$/, "");
++  return cut + ellipsis;
+ }
+diff --git a/src/wordcount.js b/src/wordcount.js
+index ff43219..e209941 100644
+--- a/src/wordcount.js
++++ b/src/wordcount.js
+@@ -1,3 +1,14 @@
+ export function wordCount(text) {
+-  throw new Error("wordCount: not implemented");
++  const counts = {};
++  const words = text.toLowerCase().match(/[\p{L}\p{N}\p{M}]+(?:'[\p{L}\p{N}\p{M}]+)*/gu) ?? [];
++
++  for (const word of words) {
++    if (Object.hasOwn(counts, word)) {
++      counts[word]++;
++    } else {
++      Object.defineProperty(counts, word, { value: 1, writable: true, enumerable: true, configurable: true });
++    }
++  }
++
++  return counts;
+ }

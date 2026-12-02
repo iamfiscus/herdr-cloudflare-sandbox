@@ -1,0 +1,40 @@
+diff --git a/src/truncate.js b/src/truncate.js
+index 3babc50..02d252c 100644
+--- a/src/truncate.js
++++ b/src/truncate.js
+@@ -1,3 +1,34 @@
++const ELLIPSIS = "…";
++const TRAILING = /[\s\p{P}]+$/u;
++
+ export function truncate(text, max) {
+-  throw new Error("truncate: not implemented");
++  if (typeof text !== "string") {
++    throw new TypeError("truncate: text must be a string");
++  }
++  if (typeof max !== "number" || !Number.isFinite(max)) {
++    throw new TypeError("truncate: max must be a finite number");
++  }
++  const limit = Math.floor(max);
++  if (text.length <= limit) {
++    return text;
++  }
++  if (limit <= 0) {
++    return "";
++  }
++  const budget = limit - 1;
++  let head = text.slice(0, budget);
++  const partial = /[^\s]*$/.exec(head)[0];
++  const atBoundary = partial.length === 0 || /\s/.test(text[budget]);
++  if (!atBoundary) {
++    const words = head.slice(0, head.length - partial.length).replace(TRAILING, "");
++    if (words.length > 0) {
++      head = words;
++    }
++  }
++  head = head.replace(TRAILING, "");
++  const last = head.charCodeAt(head.length - 1);
++  if (last >= 0xd800 && last <= 0xdbff) {
++    head = head.slice(0, -1);
++  }
++  return head + ELLIPSIS;
+ }
