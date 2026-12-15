@@ -110,6 +110,9 @@ Re-running a spec never touches an earlier run's boxes.
 | `CODEX_AUTH_JSON` / `_B64` | Worker secret (raw form when deployed: secrets cap at 5.1 kB) | `/root/.codex/auth.json`, written only before a native codex task | native provider |
 | `OLLAMA_API_KEY` | Worker secret | env `OLLAMA_API_KEY` for ollama tasks | ollama provider |
 | `OPENROUTER_API_KEY` | Worker secret | env `OPENROUTER_API_KEY` for openrouter tasks (as `ANTHROPIC_AUTH_TOKEN` for claude) | openrouter provider |
+| `CF_AIG_TOKEN` (+ `CF_ACCOUNT_ID`) | Worker secret | **never**: the Outbound entrypoint adds `cf-aig-authorization` to requests for this account's gateway; boxes get a placeholder key | cloudflare provider (the `auto` default) |
+| `GEMINI_API_KEY` | Worker secret | env of native `gemini` tasks | native provider |
+| `<NAME>_API_KEY` | Worker secret | env of tasks on the custom provider whose `keyEnv` names it | custom providers |
 
 `scripts/build-dev-vars.sh` builds `.dev.vars` from logins already on the machine. It prints
 **which** credentials it found and never their values.
@@ -117,7 +120,9 @@ Re-running a spec never touches an earlier run's boxes.
 Egress:
 
 - `EGRESS_MODE=allowlist` (default): the container has no internet. HTTP and HTTPS are intercepted,
-  and only model and auth hosts (`api.anthropic.com`, `api.openai.com`, `chatgpt.com`, `ollama.com`, `openrouter.ai`, …) pass.
+  and only model and auth hosts (`api.anthropic.com`, `api.openai.com`, `chatgpt.com`, `ollama.com`, `openrouter.ai`,
+  `gateway.ai.cloudflare.com`, …) pass. A custom provider's host is added for that box only
+  (`Outbound` props, re-registered when its task starts).
   Verified on real Cloudflare with OpenRouter (2026-12-02).
 - `EGRESS_MODE=open`: direct internet. It is required for two things found in this build:
   - **ChatGPT-login Codex.** chatgpt.com answers requests re-originated by a Worker `fetch()` with a
@@ -126,10 +131,14 @@ Egress:
 
   API-key providers work in allowlist mode.
 
-**Hardening not done yet (deliberately):** credentials are passed as env to the agent
-process. The Outbound entrypoint could instead inject auth headers, so that tokens never
-enter the container. Cloudflare's coding-agent examples do this with AI Gateway. Claude
-Code's OAuth mode needs the token in its environment, so this needs per-agent work.
+**Header injection (cloudflare provider):** the AI Gateway token never enters a container.
+`Outbound` strips provider key headers (`authorization`, `x-api-key`, `x-goog-api-key`,
+`api-key`) from requests to `gateway.ai.cloudflare.com/v1/<CF_ACCOUNT_ID>/…` and adds
+`cf-aig-authorization`. Requests for any other account's gateway get a 403. In `open` mode the
+Worker intercepts only the gateway host (`interceptOutboundHttps(GATEWAY_HOST, …)`), and boxes
+get `NODE_EXTRA_CA_CERTS` but not `SSL_CERT_FILE`, which would replace the system CA bundle.
+Other providers still pass their key as env to the agent process. Moving them to injection is
+the same change per host.
 
 ## Invariants worth checking in review
 
@@ -137,8 +146,10 @@ Code's OAuth mode needs the token in its environment, so this needs per-agent wo
    `diff` is `git diff --cached HEAD` after `git add -A`.
 2. Every member starts from byte-identical input. The snapshot is packed once, and its sha256 is logged.
 3. A member that switches provider never inherits another provider's default model (`resolveModel`, tested).
+   `auto` is resolved by the Worker, and the swarm records the provider and model that actually ran (`member.started`).
 4. A reaped agent always leaves a note in `stderr.log`. A clean exit code is never manufactured silently.
 5. Nothing in `run.jsonl` contains a credential: only names, sizes, states, timings and model ids.
+   The gateway token is never in a box, so it cannot leak into agent events or diffs either.
 6. Every member gets its own box: names are unique or the swarm refuses to start (`boxNameFor`, tested).
 7. Without `--keep`, every box a swarm created, including the integration box, is destroyed at the end.
 8. Local application of a merged patch only happens with `--apply`, and only after `git apply --check`.
@@ -147,7 +158,8 @@ Code's OAuth mode needs the token in its environment, so this needs per-agent wo
 
 | question | file |
 |---|---|
-| How is an agent launched / configured for a provider? | `worker/src/index.ts` `#command`, `#gateway` (ollama, openrouter) |
+| How is an agent launched / configured for a provider? | `worker/src/index.ts` `#command`, `#gateway` (cloudflare, ollama, openrouter, custom) |
+| How does the AI Gateway token reach the gateway? | `worker/src/index.ts` `Outbound`, `gatewayRequest` |
 | How is success decided per agent? | `worker/src/index.ts` `#outcome`, `#settledButAlive` |
 | What does the swarm do, in order? | `src/swarm.mjs` `swarm()` |
 | How do remote agents appear in herdr? | `src/cli.mjs` `tail()`, `src/herdr.mjs` `reportAgent` |

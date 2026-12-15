@@ -1,0 +1,8 @@
+{
+  "state": "succeeded",
+  "result": "Done. All 5 tests in `test/titlecase.test.js` pass, and `git status` confirms only `src/titlecase.js` was modified.\n\n**Summary of changes** (all in `/workspace/repo/src/titlecase.js`):\n\n- **Small words** — a set of articles/conjunctions/short prepositions (`a`, `an`, `the`, `of`, `to`, `in`, `and`, etc.) stays lowercase when it appears mid-title; the first and last words are always capitalized regardless.\n- **Shouting normalization** — any word typed in ALL CAPS (e.g. `WAR`) is lowercased before the rules apply, so `\"WAR AND PEACE\"` → `\"War and Peace\"`.\n- **Hyphenated words** — each hyphen-separated part is treated as its own word for the small-word rules, while only the first part of the first word and last part of the last word are force-capitalized, giving `\"state-of-the-art design\"` → `\"State-of-the-Art Design\"`.\n- **Whitespace & punctuation preserved** — input is split on whitespace tokens (spacing kept as-is), and punctuation attached to words is ignored for small-word lookup.\n\nVerified with `node --test test/titlecase.test.js`: 5/5 pass. Changes left uncommitted in the working tree.",
+  "agent": "pi",
+  "exitCode": 0,
+  "startedAt": 1796786633857,
+  "endedAt": 1796786696221
+}

@@ -15,8 +15,8 @@ const HELP = `cf-box — coding agents in Cloudflare Sandboxes, driven from herd
 Single box
   cf-box health                         check the control Worker
   cf-box up <box> [--dir D]             upload a snapshot of worktree D (default .)
-  cf-box run <box> --agent A --prompt P [--provider native|ollama|openrouter] [--model M] [--dir D] [--follow]
-                                        upload (if --dir) and start agent A (claude|codex|pi|opencode|shell)
+  cf-box run <box> --agent A --prompt P [--provider auto|cloudflare|native|ollama|openrouter] [--model M] [--dir D] [--follow]
+                                        upload (if --dir) and start agent A (claude|codex|pi|opencode|gemini|shell)
   cf-box tail <box> --agent A [--label L]
                                         follow a box's agent events; inside herdr, report its
                                         state (working/idle) to this pane so the sidebar tracks it
@@ -32,7 +32,9 @@ Swarm
                                         one task, N members, N sandboxes; grade, integrate, report
 
 Model selection (swarm; highest wins): CF_SWARM_MODEL_<AGENT> > CF_SWARM_MODEL > member.model
-  > spec.defaults.models.<agent>; provider: CF_SWARM_PROVIDER > member.provider > spec.defaults.provider
+  > spec.defaults.models.<agent>; provider: CF_SWARM_PROVIDER > member.provider > spec.defaults.provider > auto
+  (auto = Cloudflare AI Gateway when the Worker has a gateway token, else each agent's own login;
+  spec.providers.<name> = { baseUrl, keyEnv } adds a custom OpenAI/Anthropic-compatible endpoint)
   e.g. CF_SWARM_PROVIDER=ollama CF_SWARM_MODEL=kimi-k3:cloud cf-box swarm examples/swarm.ollama.json
 
 Config: CF_BOX_URL (default http://127.0.0.1:8799), CF_BOX_TOKEN (default: worker/.dev.vars)
@@ -123,7 +125,7 @@ export async function main(argv) {
         verbose: !!flags.verbose,
         out: flags.out,
       });
-      process.exitCode = s.integration.verdict === "pass" ? 0 : 1;
+      process.exitCode = s.verdict === "pass" ? 0 : 1; // eval mode (integrate: false) has no integration verdict
       return;
     }
     default:

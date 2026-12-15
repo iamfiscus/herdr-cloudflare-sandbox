@@ -396,8 +396,182 @@ Its event stream had one long gap per run, 48-384s. Three findings:
 No plugin change was made for this. Options to look at later: a lower reasoning effort for OpenCode, or
 OpenRouter provider sorting.
 
+> **Update (2026-12-09):** reasoning explains only part of this. The same long gaps showed up with
+> `claude-haiku-5-5` and no reasoning, while the gateway was idle. See
+> [OpenCode first-run stall](#opencode-first-run-stall).
+
 ### Keeping the public repo clean
 
 The deployed Worker's address names the account's workers.dev subdomain. It was replaced with
 `subdomain` in all text artifacts, and take 8's gif and mp4 were re-rendered from the cleaned
 `.cast` with the same `agg` and `ffmpeg` settings `demo/record.sh` uses.
+
+## 15. Cloudflare AI Gateway as the default provider, Gemini CLI, custom providers (2026-12-08)
+
+The request: route agents through Cloudflare AI Gateway, the way the OpenRouter and Ollama
+providers work, following Cloudflare's coding-agent recipes (Claude Code, pi, Codex, OpenCode,
+Gemini CLI). Make it the default, and let a spec define its own providers.
+
+### Design: the token stays in the Worker
+
+Cloudflare's recipes put the gateway token in each agent's config (`ANTHROPIC_CUSTOM_HEADERS`,
+`cf-aig-authorization` in `opencode.json`, `CLOUDFLARE_API_KEY` for pi and Codex). This plugin
+already sends every container request through the Worker's `Outbound` entrypoint, so the Worker
+adds the token instead:
+
+- For `gateway.ai.cloudflare.com/v1/<CF_ACCOUNT_ID>/…`, `Outbound` removes `authorization`,
+  `x-api-key`, `x-goog-api-key` and `api-key`, then sets `cf-aig-authorization`. Agents get the
+  placeholder key `cf-aig-injected-by-worker`.
+- **The provider key headers must be removed**, not only added to. AI Gateway uses a stored
+  (BYOK) key only when no key header is present, and a placeholder value fails at the provider.
+- Other accounts' gateways get a 403, so a box can't send the token to someone else's gateway logs.
+- With `EGRESS_MODE=open`, only the gateway host is intercepted (`interceptOutboundHttps(host, …)`).
+  Boxes get `NODE_EXTRA_CA_CERTS` but not `SSL_CERT_FILE`, which would replace the system CA bundle
+  for every other host.
+- Gemini CLI can't send custom headers, which is why Cloudflare's guide for it needs a custom domain
+  plus Access. Here it only needs `GOOGLE_GEMINI_BASE_URL`.
+
+Provider resolution gained `auto` as the default. The **Worker** resolves it: `cloudflare` if it
+has `CF_AIG_TOKEN` and `CF_ACCOUNT_ID`, else `native`. It returns the provider and model it used,
+and the swarm logs those in `member.started`. `cf-box health` shows `"gateway": true`.
+
+### What the gateway serves (probed 2026-12-08, gateway `default`, authenticated)
+
+| route | result without Unified Billing credits |
+|---|---|
+| `/compat/chat/completions`, `workers-ai/@cf/…` | 200. Billed to the Workers plan |
+| `/compat/responses`, `workers-ai/@cf/…`, no tools | 200 |
+| `/anthropic/v1/messages`, `/openai/v1/responses`, `/compat` with `anthropic/…` | 402 *Insufficient unified billing credits* |
+| `/google-ai-studio/…gemini-3.5-flash` | 403 *Unified Billing does not support the model*; BYOK or another model |
+| `/compat/messages`, `/compat/v1/messages` | 400 *Compatibility endpoint: messages is not supported* |
+| `/workers-ai/v1/responses` | 401 through the gateway; works directly at `api.cloudflare.com/…/ai/v1/responses` |
+
+So, without credits: pi and OpenCode can run any Workers AI model. Claude Code has no Workers AI
+route, because it needs Anthropic Messages.
+
+### Bug (upstream): Workers AI's Responses API rejects every function tool
+
+Codex on `workers-ai/@cf/openai/gpt-oss-120b` failed on its first request with *208 validation
+errors … ('body', 'tools', 0, 'FunctionTool', 'name') Field required*. The echoed input was the
+**Chat Completions** form of the tool (`{type, function: {name, …}}`), not the Responses form
+Codex sent. A direct call to Workers AI with one plain Responses-style tool fails the same way, so
+it isn't the gateway. Workers AI also refuses `custom` tools (`tool type custom not supported`), and
+Codex uses one for `apply_patch`. Codex supports only the Responses API for custom providers. So, for
+now, **Codex on `cloudflare` needs an OpenAI model**, which the Worker routes through the gateway's
+`/openai` path (Cloudflare's recipe).
+
+### Bugs and surprises in our own runs
+
+- **`wrangler dev` reloads kill running agents.** Run 1 lost pi and both OpenCode members to
+  `ECONNRESET` at 64s and 186s, the moments the Worker source was edited mid-run. Each reload drops the
+  egress entrypoint's open connections. Lesson: never edit `worker/` during a local run. A
+  recording hit the same thing on 2026-12-02.
+- **`@cf/openai/gpt-oss-120b` + pi:** *Bad input: oneOf at '/' not met … Type mismatch of
+  '/messages/1/content', 'string' not in 'array'*. A direct probe with array content passes, so it's
+  something more specific in pi's request. Not chased; the spec uses qwen3.8-27b for that slice.
+- **Exit 137 locally:** two OpenCode containers (about 1 GB each) plus two pi containers on Docker
+  Desktop's 3.8 GB VM. The kernel killed one. This is a local limit only, since real Cloudflare gives
+  each box its own `standard-1`. The local Workers AI spec now has one OpenCode member.
+
+### Runs
+
+| run | where | spec | result |
+|---|---|---|---|
+| 1 | local | workers-ai (codex gpt-oss, opencode ×2, pi glm) | FAIL 10/20: codex tool bug; reload ECONNRESETs |
+| 2 | local | same, codex → pi gpt-oss | FAIL 14/20: gpt-oss + pi bad input; opencode OOM-killed |
+| 3 | local | pi inkling-2-small, pi qwen3.8-27b, pi glm-5.3, opencode deepseek | **PASS 4/4, 20/20, 137.9s** |
+| custom | local | `swarm.custom.json`: OpenRouter defined as a spec provider | **PASS 4/4, 20/20, 125.3s** |
+| host test | local | custom provider at httpbin vs. a control box | custom box reached the host; control box got the 403 |
+| **take 9** | **real Cloudflare**, egress allowlist, recorded in herdr | run 3's spec | **PASS 4/4, 20/20, 417.4s** (OpenCode 389s) |
+
+### All five agents through the gateway (2026-12-09)
+
+Credits were bought on a different Cloudflare account from the one hosting the Worker. That works:
+the Worker can live on one account while `CF_ACCOUNT_ID` and `CF_AIG_TOKEN` point at another account's
+gateway. Until both were switched, every billed call returned 402, and the new token returned 401
+against the old account. That account's Workers AI is on the Free plan, so `glm-5.3` is refused there (403).
+
+Findings on the way to the pass:
+
+- **Google returned 429 "exceeded your current quota"** to both Google-backed members on the first run, then
+  200 and 404 to the same probe within minutes. It was transient: Gemini CLI passed on the next run
+  (19.4s) and in take 10.
+- **pi + Gemini through `/compat` fails tool calls.** The error was *Function call is missing a
+  thought_signature in functionCall parts*. Gemini 3 thinking models need their thought signatures
+  echoed back, and the OpenAI-compatible translation drops them. Fix: pi with `anthropic/…` models now
+  uses the gateway's native `/anthropic` route with pi's `anthropic-messages` API (maxTokens 32000).
+  Native routes are preferred wherever the agent speaks the provider's API.
+- **`openai/gpt-6.1-terra` through `/compat/chat/completions`** rejects `max_tokens` (it wants
+  `max_completion_tokens`). Codex avoids this by using `/openai` Responses.
+
+| run | where | result |
+|---|---|---|
+| five agents, first try | real Cloudflare | 3/5: Claude Code, Codex, OpenCode pass; pi + Gemini CLI hit Google 429 |
+| Google retry | real Cloudflare | Gemini CLI **pass** (19.4s); pi on Gemini fails on thought_signature |
+| **take 10** | **real Cloudflare**, recorded in herdr | **PASS 5/5, 25/25, 49.3s** |
+
+Take 10 models: Claude Code `claude-haiku-5-5` (`/anthropic`), Codex `gpt-6.1-terra` (`/openai`),
+pi `anthropic/claude-haiku-5-5` (`/anthropic`, native), OpenCode `anthropic/claude-haiku-5-5` (`/compat`),
+Gemini CLI `gemini-2.5-flash` (`/google-ai-studio`). AI Gateway's own log for the run: 23 requests,
+all successful (anthropic 11, google-ai-studio 9, openai 3), cost $0.0519.
+
+The gateway token appears in no run artifact (`grep -rF` over `runs/cloudflare-local`).
+
+### Full sweep on one account (2026-12-09)
+
+The Worker and the gateway were moved to one account. Every spec ran on real Cloudflare with egress
+in allowlist mode:
+
+| spec | result | wall |
+|---|---|---|
+| cloudflare (5 agents) | PASS 25/25 | 220-242s |
+| workers-ai | PASS 20/20 | 251s |
+| custom | PASS 20/20 | 256s |
+| openrouter | PASS 20/20 | 241s |
+| ollama | PASS 20/20 | 275s |
+| mixed | PASS 20/20 | 236s |
+| native | PASS 20/20 (after the fix below) | 22.9s |
+| model-eval | PASS 5/5 (after the fix below) | 72s |
+| shell | fails on titlecase on purpose (it proves failures are recorded) | |
+
+Fixes from the sweep:
+
+- **pi on native logins defaulted to `claude-sonnet-4-5`, which Anthropic now returns as 404.** The
+  default is now `claude-sonnet-5-5`.
+- **Eval mode exited 1 even when every member passed.** The CLI read the integration verdict, and eval
+  runs don't integrate. It now reads the run verdict.
+- **An empty `OPENROUTER_BASE_URL` / `OLLAMA_BASE_URL` secret produced an empty base URL** (`??` → `||`).
+  Routing moved to `worker/src/routing.ts`, now covered by 131 unit tests.
+
+### OpenCode first-run stall
+
+In almost every run above, OpenCode was the last member to finish, at 215-270s. Every other agent took
+10-35s. The cause is OpenCode itself, not the model:
+
+- **The model had already replied.** The gateway log shows OpenCode's requests returning in 1-8s, all
+  200, and then no traffic. Meanwhile OpenCode's main thread kept the box's single vCPU at 100%.
+- **It's a first-run effect.** In the same box, three back-to-back runs took 256/34/27s, 339/37/29s and
+  499/38/32s. Only 2 of 5 boxes had a fast first run.
+- **Ruled out:**
+  - the provider (it stalled on Anthropic via `/compat`, OpenRouter, Workers AI and Ollama);
+  - rate limits (none in the gateway log);
+  - stream handling (streams close within 5ms of `[DONE]` under both Node and OpenCode's own Bun);
+  - concurrency (it stalled when OpenCode was the only agent running);
+  - OpenCode's own features: snapshots, file watcher, file finder, models.dev fetch, default
+    plugins (an A/B over 8 boxes: all 8 stalled either way);
+  - the version (1.18.35 stalls too).
+- A CPU profile wasn't possible: the compiled binary ignores Bun's profiling flags.
+
+**Mitigation.** Run a model-free `opencode models` in the repo before `opencode run`. That takes
+6-12s and leaves `~/.local/share/opencode/opencode.db` in place.
+
+| trial | result |
+|---|---|
+| warm-up in 4 new boxes, then a real task | 4/4 fast (29-36s) |
+| same warm-up baked into the image at build time | stalled again (380s); reverted |
+| Worker runs the warm-up before each OpenCode task, demo spec ×3 | OpenCode 254s, 22s, 25s (runs 26s and 30s wall) |
+| take 11, recorded in herdr (2026-12-10) | OpenCode 19.2s; **PASS 5/5, 25/25, 40.9s**; gateway: 23 requests, all ok, $0.0536 |
+
+So the warm-up makes the stall rarer but doesn't remove it. With the warm-up, the five-agent demo runs
+in about 30s when OpenCode stays quick. The trigger and the root cause are still unknown. Next step: a
+from-source OpenCode build with a profiler attached, then an upstream issue.

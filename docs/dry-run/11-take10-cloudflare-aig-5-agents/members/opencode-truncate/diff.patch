@@ -1,0 +1,28 @@
+diff --git a/src/truncate.js b/src/truncate.js
+index 3babc50..e1efe40 100644
+--- a/src/truncate.js
++++ b/src/truncate.js
+@@ -1,3 +1,22 @@
++const ELLIPSIS = "…";
++
++// Truncate `text` to at most `max` characters, counting the ellipsis.
++// Prefers cutting at a word boundary and trims trailing punctuation before
++// the ellipsis; falls back to a hard cut when there is no usable boundary.
+ export function truncate(text, max) {
+-  throw new Error("truncate: not implemented");
++  if (text.length <= max) return text;
++  if (max <= 0) return "";
++  if (max === 1) return ELLIPSIS;
++
++  const room = max - 1; // reserve one character for the ellipsis
++  let head = text.slice(0, room);
++
++  if (!/\s/.test(text[room])) {
++    // Cut falls mid-word: back up to the last whitespace, if any.
++    const lastSpace = head.search(/\s\S*$/);
++    if (lastSpace > 0) head = head.slice(0, lastSpace);
++  }
++
++  head = head.trimEnd().replace(/[,;:.!?\-–—]+$/, "");
++  return head + ELLIPSIS;
+ }

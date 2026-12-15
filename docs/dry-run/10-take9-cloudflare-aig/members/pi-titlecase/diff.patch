@@ -1,0 +1,72 @@
+diff --git a/src/titlecase.js b/src/titlecase.js
+index 507baad..99541ba 100644
+--- a/src/titlecase.js
++++ b/src/titlecase.js
+@@ -1,3 +1,66 @@
++// Words that stay lowercase when they appear in the middle of a title
++// (articles, conjunctions, short prepositions).
++const SMALL_WORDS = new Set([
++  "a", "an", "and", "as", "at", "but", "by", "en", "for", "if", "in",
++  "nor", "of", "on", "or", "per", "the", "to", "v", "via", "vs",
++]);
++
++// A word typed in ALL CAPS (e.g. "WAR") counts as shouting and is
++// normalized to lowercase before the title rules are applied.
++function normalizeShouting(word) {
++  return /[A-Z]/.test(word) && word === word.toUpperCase()
++    ? word.toLowerCase()
++    : word;
++}
++
++// The "core" of a word, ignoring punctuation, used for small-word lookup.
++function core(word) {
++  return word.toLowerCase().replace(/[^a-z]/g, "");
++}
++
++function capitalize(word) {
++  return word.charAt(0).toUpperCase() + word.slice(1);
++}
++
++function transformPart(part, isFirst, isLast) {
++  const word = normalizeShouting(part);
++  if (!isFirst && !isLast && SMALL_WORDS.has(core(word))) {
++    return word.toLowerCase();
++  }
++  return capitalize(word);
++}
++
+ export function titleCase(text) {
+-  throw new Error("titleCase: not implemented");
++  if (typeof text !== "string") {
++    text = text == null ? "" : String(text);
++  }
++
++  // Split into word and whitespace tokens so spacing is preserved.
++  const tokens = text.split(/(\s+)/);
++  const isWord = (token) => token !== "" && /\S/.test(token);
++
++  let firstWordIndex = -1;
++  let lastWordIndex = -1;
++  for (let i = 0; i < tokens.length; i++) {
++    if (isWord(tokens[i])) {
++      if (firstWordIndex === -1) firstWordIndex = i;
++      lastWordIndex = i;
++    }
++  }
++
++  return tokens
++    .map((token, i) => {
++      if (!isWord(token)) return token;
++
++      // Each hyphen-separated part of a word is title-cased on its own,
++      // but only the first part of the first word and the last part of
++      // the last word are always capitalized.
++      const parts = token.split("-");
++      const firstPart = i === firstWordIndex ? 0 : -1;
++      const lastPart = i === lastWordIndex ? parts.length - 1 : -1;
++      return parts
++        .map((part, j) => transformPart(part, j === firstPart, j === lastPart))
++        .join("-");
++    })
++    .join("");
+ }

@@ -8,7 +8,83 @@ Every swarm member is **agent × provider × model**:
 | `codex` | `@openai/codex@0.172.0` | `~/.codex/auth.json` (ChatGPT login) or `OPENAI_API_KEY` | OpenAI Responses `/v1/responses` |
 | `pi` | `@earendil-works/pi-coding-agent@1.6.0` | `ANTHROPIC_OAUTH_TOKEN` / `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | `/v1/chat/completions` via `models.json` |
 | `opencode` | `opencode-ai@1.19.6` | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | `/v1/chat/completions` via `opencode.json` |
+| `gemini` | `@google/gemini-cli@0.73.0` | `GEMINI_API_KEY` | not supported (Gemini API only; use `cloudflare`) |
 | `shell` | bash | none (the prompt is a script) | none |
+
+Providers: `auto` (the default), `cloudflare`, `native`, `ollama`, `openrouter`, or a custom one
+defined in the spec. `auto` is `cloudflare` when the Worker has an AI Gateway token, else `native`.
+
+## Cloudflare AI Gateway (the default)
+
+One gateway token reaches every agent, and **it never enters a container**. The Worker's egress
+handler (`Outbound`) sees every request a box makes. For requests to
+`gateway.ai.cloudflare.com/v1/<your account>/…`, it removes provider key headers
+(`authorization`, `x-api-key`, `x-goog-api-key`) and adds `cf-aig-authorization: Bearer <token>`.
+Agents are configured with a placeholder key. Removing the key headers is required: AI
+Gateway uses a stored provider key only when no key header is present, and a placeholder
+value would fail. Requests for any other account's gateway get a 403, so a box can't send
+the token to someone else's gateway logs. With `EGRESS_MODE=open` the Worker still intercepts
+the gateway host, and only that host.
+
+| agent | gateway route | API | model ids |
+|---|---|---|---|
+| claude | `/anthropic` | Anthropic Messages | Anthropic only: `claude-haiku-5-5` (or `anthropic/claude-haiku-5-5`) |
+| codex | `/openai` for OpenAI models (Cloudflare's recipe) | OpenAI Responses | `gpt-6.1-terra` / `openai/gpt-6.1-terra`. Workers AI models fail: Workers AI's Responses API rejects function tools |
+| pi | `/anthropic` for `anthropic/…`, else `/compat` | Anthropic Messages, else Chat Completions | `anthropic/claude-haiku-5-5`, `workers-ai/@cf/zai-org/glm-5.3` |
+| opencode | `/compat` | Chat Completions | `provider/model` |
+| gemini | `/google-ai-studio` | Gemini API | Gemini only |
+
+What it costs, as probed on 2026-12-08 (gateway `default`, authenticated):
+
+| route | without credits | note |
+|---|---|---|
+| `/compat`, `workers-ai/@cf/…` (chat completions and responses) | **works** | billed to the Workers plan, no provider key |
+| `/anthropic`, `/openai`, `/compat` with `anthropic/…` or `openai/…` | 402 *Insufficient unified billing credits* | add credits, or store a provider key in the gateway (BYOK) |
+| `/google-ai-studio` | 403 for models Unified Billing does not cover | pick a covered model, or BYOK |
+| `/compat/messages` | 400 *Compatibility endpoint: messages is not supported* | so Claude Code cannot use Workers AI models |
+| `/compat` + Gemini 3 models with tools | 400 *missing a thought_signature* | use Gemini models from Gemini CLI (`/google-ai-studio`), not pi or OpenCode via `/compat` |
+
+Verified with credits (2026-12-09, take 10): Claude Code, Codex, pi, OpenCode and Gemini CLI all through
+the gateway, 5/5 and 25/25. See `examples/swarm.cloudflare.json` for the exact models.
+
+Setup:
+
+```bash
+# an AI Gateway token with Run permission (dashboard → AI → AI Gateway), and your account id
+pbpaste > ~/.config/herdr-cf-sandbox/cf-aig-token && chmod 600 ~/.config/herdr-cf-sandbox/cf-aig-token
+npx wrangler whoami                                  # copy the Account ID
+echo <account-id> > ~/.config/herdr-cf-sandbox/cf-account-id
+npm run secrets                                      # cf aig token: found, cf account id: found
+CF_AIG_GATEWAY=my-gateway npm run secrets            # a gateway other than "default"
+```
+
+Workers AI models with tool calling (`/accounts/<id>/ai/models/search`, December 2026) include
+`@cf/openai/gpt-oss-120b`, `@cf/zai-org/glm-5.3`, `@cf/deepseek-ai/deepseek-v4.1-flash-1017`,
+`@cf/thinkingmachines/inkling-2-small`, `@cf/qwen/qwen3.8-27b` and `@cf/meta/llama-4-scout-17b-16e-instruct`.
+If a `cloudflare` member names no model, the Worker picks one (`CF_DEFAULT_MODELS` in
+`worker/src/index.ts`). Gemini CLI then uses its own default.
+
+Recipes: [developers.cloudflare.com/ai-gateway/integrations/coding-agents](https://developers.cloudflare.com/ai-gateway/integrations/coding-agents/claude-code/).
+The plugin follows them, except that the token is added by the Worker instead of sitting in
+each agent's config, and Gemini CLI needs no custom domain or Access app (Cloudflare's guide
+needs both because Gemini CLI cannot send custom headers).
+
+## Custom providers
+
+Any endpoint that speaks the same three APIs as Ollama and OpenRouter (`<baseUrl>/v1/messages`,
+`/v1/responses`, `/v1/chat/completions`) can be defined in the spec and used by name:
+
+```json
+"providers": { "my-llm": { "baseUrl": "https://llm.example.com", "keyEnv": "MY_LLM_API_KEY" } },
+"members": [{ "id": "pi-a", "agent": "pi", "provider": "my-llm", "model": "some-model", "prompt": "…" }]
+```
+
+- The key is the Worker secret named by `keyEnv`. It must end in `_API_KEY` and can't be
+  `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY`. `npm run secrets` and `npm run deploy`
+  pick up any `~/.config/herdr-cf-sandbox/<name>-api-key` file (`my-llm-api-key` → `MY_LLM_API_KEY`).
+- In `allowlist` mode the Worker lets that box, and only that box, reach the `baseUrl` host.
+- `baseUrl` must be https, or `http://host.docker.internal` for a server on your machine.
+- `examples/swarm.custom.json` defines OpenRouter this way, as a working example.
 
 A third provider, `openrouter`, works for all four agents with one `OPENROUTER_API_KEY`. See [OpenRouter](#openrouter).
 
