@@ -1,0 +1,17 @@
+$ node --test test/truncate.test.js
+exit 0
+
+✔ leaves short text alone (1.061894ms)
+✔ cuts at a word boundary and adds an ellipsis (0.224998ms)
+✔ ellipsis counts toward max (0.282204ms)
+✔ hard-cuts a single long word (0.104266ms)
+✔ trims trailing punctuation before the ellipsis (0.096605ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 92.005837
+

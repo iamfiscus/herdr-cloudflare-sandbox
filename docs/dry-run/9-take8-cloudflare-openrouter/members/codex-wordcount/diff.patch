@@ -1,0 +1,25 @@
+diff --git a/src/wordcount.js b/src/wordcount.js
+index ff43219..bd085bc 100644
+--- a/src/wordcount.js
++++ b/src/wordcount.js
+@@ -1,3 +1,19 @@
+ export function wordCount(text) {
+-  throw new Error("wordCount: not implemented");
++  const counts = {};
++  const words = text.toLowerCase().match(/[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/gu) ?? [];
++
++  for (const word of words) {
++    if (Object.hasOwn(counts, word)) {
++      counts[word]++;
++    } else {
++      Object.defineProperty(counts, word, {
++        value: 1,
++        writable: true,
++        enumerable: true,
++        configurable: true,
++      });
++    }
++  }
++
++  return counts;
+ }

@@ -1,0 +1,8 @@
+{
+  "state": "succeeded",
+  "result": "Implemented `truncate` in `src/truncate.js`: reserves space for the ellipsis, cuts at word boundaries when possible, hard-cuts long words, and trims trailing whitespace/punctuation. All 5 tests pass.",
+  "agent": "opencode",
+  "exitCode": 0,
+  "startedAt": 1796222638345,
+  "endedAt": 1796222725933
+}

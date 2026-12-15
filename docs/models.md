@@ -10,6 +10,8 @@ Every swarm member is **agent × provider × model**:
 | `opencode` | `opencode-ai@1.19.6` | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | `/v1/chat/completions` via `opencode.json` |
 | `shell` | bash | none (the prompt is a script) | none |
 
+A third provider, `openrouter`, works for all four agents with one `OPENROUTER_API_KEY`. See [OpenRouter](#openrouter).
+
 ## Ollama: two ways to reach cloud models
 
 | mode | `OLLAMA_BASE_URL` | auth | model names | works when |
@@ -42,7 +44,7 @@ opencode  ~/.config/opencode/opencode.json → provider.ollama { npm: "@ai-sdk/o
 Check that every surface is reachable **from inside a sandbox** before a run:
 
 ```bash
-cf-box exec probe "$(printf 'cat > /tmp/p.mjs <<"EOF"\n%s\nEOF\nnode /tmp/p.mjs http://host.docker.internal:11434 kimi-k3:cloud' "$(cat scripts/probe-ollama.mjs)")"
+cf-box exec probe "$(printf 'cat > /tmp/p.mjs <<"EOF"\n%s\nEOF\nnode /tmp/p.mjs http://host.docker.internal:11434 kimi-k3:cloud' "$(cat scripts/probe-gateway.mjs)")"
 # chat/completions   200 1320ms ...   responses 200 ...   anthropic messages 200 ...
 ```
 
@@ -61,6 +63,44 @@ Live on 2026-11-25 (via the host daemon): `glm-5.3-flash:cloud`, `glm-5.3:cloud`
 `mistral-large-4:cloud`, `inkling-2-small:cloud` (2026-11-27). Retired: `deepseek-v4-flash`. The full list is at
 [ollama.com/search?c=cloud](https://ollama.com/search?c=cloud). Pick tool-capable models;
 the agents need tool calls.
+
+## OpenRouter
+
+`provider: "openrouter"` routes every agent through [OpenRouter](https://openrouter.ai) with one
+key. OpenRouter serves the same three APIs the agents need, so it uses the same gateway
+recipe as Ollama (`#gateway` in `worker/src/index.ts`):
+
+```text
+claude    ANTHROPIC_BASE_URL=https://openrouter.ai/api  ANTHROPIC_AUTH_TOKEN=$OPENROUTER_API_KEY  ANTHROPIC_API_KEY=""
+          claude --print ... --model anthropic/claude-haiku-5.5
+codex     -c model_provider="openrouter-cf"
+          -c 'model_providers.openrouter-cf={ base_url="https://openrouter.ai/api/v1", wire_api="responses", env_key="OPENROUTER_API_KEY" }'
+pi        ~/.pi/agent/models.json → providers.openrouter-cf { baseUrl: ".../api/v1", api: "openai-completions",
+                                                          models: [{ id: <slug>, maxTokens: 65536 }] }
+opencode  ~/.config/opencode/opencode.json → provider.openrouter-cf { npm: "@ai-sdk/openai-compatible", ... }
+```
+
+Sources: OpenRouter's guides for [Claude Code](https://openrouter.ai/docs/cookbook/coding-agents/claude-code-integration),
+[Codex](https://openrouter.ai/docs/cookbook/coding-agents/codex-cli) and
+[OpenCode](https://openrouter.ai/docs/cookbook/coding-agents/opencode-integration).
+
+- **Model ids** are OpenRouter slugs: `anthropic/claude-haiku-5.5`, `openai/gpt-6.1-terra`, `z-ai/glm-5.4`,
+  `deepseek/deepseek-v4.1-flash-1017`. Only pick models listed with tool support:
+  `curl -s -H "Authorization: Bearer $OPENROUTER_API_KEY" "https://openrouter.ai/api/v1/models?supported_parameters=tools"`.
+- **pi** registers OpenRouter as a custom provider, not pi's built-in `openrouter` (the
+  [auth.json setup](https://gist.github.com/ERICJ3ffrey/1067c38028fa1c9e2914b30c63a2448a) works on a laptop).
+  The sandbox runs pi with `PI_OFFLINE=1`, so the built-in provider can't fetch its model list. The
+  custom entry also sets `maxTokens: 65536`. pi's default for custom models is 16,384, and GLM 5.4
+  used all of it reasoning on the first Cloudflare run (JOURNAL §14).
+- **Key**: `~/.config/herdr-cf-sandbox/openrouter-api-key` (one line, mode 600) or `$OPENROUTER_API_KEY`.
+  `npm run secrets` and `npm run deploy` both pick it up. Check it with
+  `curl -s -H "Authorization: Bearer $OPENROUTER_API_KEY" https://openrouter.ai/api/v1/key`.
+- **Egress**: `openrouter.ai` is on the allowlist. OpenRouter worked with `EGRESS_MODE=allowlist` on real Cloudflare.
+- **Check a model before a run**: `OPENROUTER_API_KEY=... node scripts/probe-gateway.mjs https://openrouter.ai/api <slug>`
+  calls all three endpoints.
+- **Cost**: all OpenRouter testing for this release (probes, 3 full swarms, 3 OpenCode comparisons) cost **$0.65**.
+
+`examples/swarm.openrouter.json` runs the four-agent textkit task on OpenRouter.
 
 ## Choosing models in a spec
 
@@ -92,7 +132,7 @@ given an Ollama model, and ChatGPT refused it.
 Resolution, highest first:
 
 ```text
-provider:  CF_SWARM_PROVIDER  >  member.provider  >  spec.defaults.provider  >  "native"
+provider:  CF_SWARM_PROVIDER  >  member.provider  >  spec.defaults.provider  >  "native"     (native | ollama | openrouter)
 model:     CF_SWARM_MODEL_<AGENT>  >  CF_SWARM_MODEL  >  member.model  >  spec.defaults.models.<agent>  >  agent default
 ```
 

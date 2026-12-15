@@ -1,0 +1,150 @@
+$ node --test
+exit 1
+
+✔ lowercases and joins words with hyphens (19.706968ms)
+✔ strips punctuation (0.499941ms)
+✔ collapses whitespace and separators (0.22574ms)
+✔ transliterates accents (0.293231ms)
+✔ empty input gives empty slug (0.21818ms)
+✖ capitalizes each word (2.121093ms)
+✖ keeps small words lowercase mid-title (0.318591ms)
+✖ always capitalizes first and last word (0.20558ms)
+✖ normalizes shouting (0.20021ms)
+✖ preserves hyphenated parts (0.20504ms)
+✖ leaves short text alone (2.640974ms)
+✖ cuts at a word boundary and adds an ellipsis (0.34941ms)
+✖ ellipsis counts toward max (0.241881ms)
+✖ hard-cuts a single long word (0.23103ms)
+✖ trims trailing punctuation before the ellipsis (0.444491ms)
+✔ counts words case-insensitively (3.382395ms)
+✔ ignores punctuation (0.397471ms)
+✔ keeps apostrophes inside words (0.3448ms)
+✔ empty input gives empty object (0.30718ms)
+✔ keys are ordered by first appearance (0.576801ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 10
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 634.569217
+
+✖ failing tests:
+
+test at test/titlecase.test.js:5:1
+✖ capitalizes each word (2.121093ms)
+  Error: titleCase: not implemented
+      at titleCase (file:///workspace/repo/src/titlecase.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/titlecase.test.js:5:50)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+
+test at test/titlecase.test.js:6:1
+✖ keeps small words lowercase mid-title (0.318591ms)
+  Error: titleCase: not implemented
+      at titleCase (file:///workspace/repo/src/titlecase.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/titlecase.test.js:6:66)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+test at test/titlecase.test.js:7:1
+✖ always capitalizes first and last word (0.20558ms)
+  Error: titleCase: not implemented
+      at titleCase (file:///workspace/repo/src/titlecase.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/titlecase.test.js:7:67)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+
+test at test/titlecase.test.js:8:1
+✖ normalizes shouting (0.20021ms)
+  Error: titleCase: not implemented
+      at titleCase (file:///workspace/repo/src/titlecase.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/titlecase.test.js:8:48)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+
+test at test/titlecase.test.js:9:1
+✖ preserves hyphenated parts (0.20504ms)
+  Error: titleCase: not implemented
+      at titleCase (file:///workspace/repo/src/titlecase.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/titlecase.test.js:9:55)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+
+test at test/truncate.test.js:5:1
+✖ leaves short text alone (2.640974ms)
+  Error: truncate: not implemented
+      at truncate (file:///workspace/repo/src/truncate.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/truncate.test.js:5:52)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+
+test at test/truncate.test.js:6:1
+✖ cuts at a word boundary and adds an ellipsis (0.34941ms)
+  Error: truncate: not implemented
+      at truncate (file:///workspace/repo/src/truncate.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/truncate.test.js:6:73)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+test at test/truncate.test.js:7:1
+✖ ellipsis counts toward max (0.241881ms)
+  Error: truncate: not implemented
+      at truncate (file:///workspace/repo/src/truncate.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/truncate.test.js:7:52)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+
+test at test/truncate.test.js:8:1
+✖ hard-cuts a single long word (0.23103ms)
+  Error: truncate: not implemented
+      at truncate (file:///workspace/repo/src/truncate.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/truncate.test.js:8:57)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+
+test at test/truncate.test.js:9:1
+✖ trims trailing punctuation before the ellipsis (0.444491ms)
+  Error: truncate: not implemented
+      at truncate (file:///workspace/repo/src/truncate.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/truncate.test.js:9:75)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+

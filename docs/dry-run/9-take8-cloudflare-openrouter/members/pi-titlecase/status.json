@@ -1,0 +1,8 @@
+{
+  "state": "succeeded",
+  "result": "Done. `node --test test/titlecase.test.js` passes (5/5), and only `src/titlecase.js` was changed.\n\n## What I implemented — `src/titlecase.js`\n\n`titleCase(text)` converts a string to English title case:\n\n- **Tokenizing**: a Unicode-aware regex finds word tokens (letters/digits with internal apostrophes, e.g. `don't`, `o'brien`), optionally joined by hyphens into a compound (`state-of-the-art`). Everything else (whitespace, punctuation) is left untouched, so spacing and punctuation are preserved.\n- **Per-word rule**: each word (and each hyphen-separated part) is capitalized with the rest lowercased (`WAR` → `War`), except that **small words** (a/an/the/and/but/or/nor/for/if/of/to/in/on/at/by/as/per/via/vs… the classic title-case list) stay lowercase unless they are the **very first or very last word** of the title. This yields `The Lord of the Rings`, `A Tale to Live In`, and `State-of-the-Art Design`.\n- **Small robustness touches**: words that don't start with a letter (e.g. `3D`, `1984`) are left unchanged rather than mangled to `3d`; names with a leading apostrophe get `O'Brien` / `D'Angelo`; `null`/`undefined` return `\"\"`; non-string input is stringified.\n\nNo test files or other agents' files were touched, and nothing was committed.",
+  "agent": "pi",
+  "exitCode": 0,
+  "startedAt": 1796224082052,
+  "endedAt": 1796224118559
+}

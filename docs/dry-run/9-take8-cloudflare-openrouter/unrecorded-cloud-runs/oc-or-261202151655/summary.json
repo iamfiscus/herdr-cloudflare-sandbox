@@ -1,0 +1,101 @@
+{
+  "runId": "oc-or-261202151655",
+  "spec": "oc-or",
+  "worker": "https://herdr-cf-sandbox.subdomain.workers.dev",
+  "snapshot": {
+    "files": 13,
+    "bytes": 10240,
+    "sha256": "0f2be12fa7e854159d60626633938e377221554b675131e9c6b5055621173d78",
+    "head": "94f5f52",
+    "dirty": true
+  },
+  "wallSecs": 300.5,
+  "members": [
+    {
+      "id": "oc-deepseek",
+      "agent": "opencode",
+      "provider": "openrouter",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "box": "oc-or-261202151655-oc-deepseek",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 974,
+      "agentSecs": 38.1,
+      "diffstat": {
+        "files": [
+          "src/truncate.js"
+        ],
+        "added": 20,
+        "removed": 1
+      },
+      "usage": {
+        "turns": 4,
+        "toolCalls": 3,
+        "inputTokens": 9125,
+        "outputTokens": 426,
+        "costUsd": 0,
+        "model": null
+      },
+      "result": "Implemented `truncate(text, max)` in `src/truncate.js` with word-boundary cutting, a single-character ellipsis counted toward `max`, hard-cutting of long words, and trailing whitespace/punctuation trimming. All 5 truncate tests pass."
+    },
+    {
+      "id": "oc-minimax",
+      "agent": "opencode",
+      "provider": "openrouter",
+      "model": "minimax/minimax-m3.1-flash",
+      "box": "oc-or-261202151655-oc-minimax",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 2749,
+      "agentSecs": 226,
+      "diffstat": {
+        "files": [
+          "src/truncate.js"
+        ],
+        "added": 19,
+        "removed": 1
+      },
+      "usage": {
+        "turns": 6,
+        "toolCalls": 7,
+        "inputTokens": 8894,
+        "outputTokens": 748,
+        "costUsd": 0,
+        "model": null
+      },
+      "result": "Implemented `truncate(text, max)` in `src/truncate.js:4`: returns text unchanged when short, otherwise cuts at the last word boundary (dropping a partial trailing word), trims trailing punctuation, and appends `…` within the `max` budget; falls back to a hard cut for single long words. All 5 tests in `test/truncate.test.js` pass; only `src/truncate.js` was modified and nothing was committed."
+    },
+    {
+      "id": "oc-glm",
+      "agent": "opencode",
+      "provider": "openrouter",
+      "model": "z-ai/glm-5.4",
+      "box": "oc-or-261202151655-oc-glm",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 786,
+      "agentSecs": 296.8,
+      "diffstat": {
+        "files": [
+          "src/truncate.js"
+        ],
+        "added": 32,
+        "removed": 1
+      },
+      "usage": {
+        "turns": 8,
+        "toolCalls": 10,
+        "inputTokens": 32456,
+        "outputTokens": 1063,
+        "costUsd": 0,
+        "model": null
+      },
+      "result": "Implemented `truncate(text, max)` in `src/truncate.js`; `node --test test/truncate.test.js` passes (5/5). Changes are uncommitted and limited to that one file.\n\n- **Short text:** returned unchanged when it fits within `max`.\n- **Ellipsis:** a single `…` is reserved from the budget, so the result is never longer than `max`.\n- **Word boundary:** if the cut lands mid-word, it backs off to the previous word and trims trailing whitespace and punctuation.\n- **Long word:** if there is no earlier word to back off to, it hard-cuts the word and appends the ellipsis.\n\nBeyond what the tests require, I add"
+    }
+  ],
+  "integration": {
+    "verdict": "error",
+    "applied": [],
+    "conflicts": []
+  }
+}

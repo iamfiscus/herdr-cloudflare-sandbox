@@ -2,7 +2,7 @@
 // is handed to a new pane via the herdr CLI; one-shot results go to the plugin log
 // (`herdr plugin log list --plugin oss.herdr-cf-sandbox`) and a notification.
 import { existsSync, readFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, resolve } from "node:path";
 
 import { client } from "./client.mjs";
 import { cfBoxCommand, PLUGIN_ROOT } from "./config.mjs";
@@ -35,7 +35,10 @@ try {
     herdr.safe(() => herdr.rename(id, "cf-sandbox worker"));
     console.log(`started wrangler dev in ${id}`);
   } else if (action === "swarm") {
-    const spec = [".herdr-swarm.json", "herdr-swarm.json"].map((f) => join(cwd, f)).find(existsSync);
+    // HERDR_CF_SWARM_SPEC picks another spec in the worktree (demo/record.sh sets it);
+    // otherwise the worktree's .herdr-swarm.json.
+    const names = process.env.HERDR_CF_SWARM_SPEC ? [process.env.HERDR_CF_SWARM_SPEC] : [".herdr-swarm.json", "herdr-swarm.json"];
+    const spec = names.map((f) => resolve(cwd, f)).find(existsSync);
     if (!spec) {
       herdr.safe(() => herdr.notify("cf-sandbox swarm", `no .herdr-swarm.json in ${cwd}`));
       throw new Error(`no .herdr-swarm.json in ${cwd} (see ${join(PLUGIN_ROOT, "examples")})`);

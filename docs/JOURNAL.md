@@ -322,3 +322,82 @@ backstop, `swarm()` refuses to start if any two boxes (members + integrate) stil
 `loadSpec` rejects member ids that are equal after slugging (`Foo`/`foo`, `x_y`/`x-y`), ids with no
 [a-z0-9] characters, and the reserved id `integrate` (unless `integrate:false`). The clash check runs before the
 run folder is created, and skips the integrate box in eval mode. There are 4 new regression tests (13 total).
+
+## 14. OpenRouter, and the first runs on real Cloudflare (2026-12-02)
+
+### OpenRouter as a third provider
+
+Ollama and OpenRouter both serve Anthropic Messages, OpenAI Responses and Chat Completions on one
+base URL. So the Ollama recipe became a generic **gateway** (`#gateway()` in the Worker), and
+OpenRouter is a second entry: `https://openrouter.ai/api` plus `OPENROUTER_API_KEY`. Each agent's
+per-provider id ends in `-cf` (`openrouter-cf`, `ollama-cf`): Codex reserves `ollama`, and the
+built-in `openrouter` providers in pi and OpenCode want their own auth files. `openrouter.ai`
+joined the egress allowlist. `scripts/probe-ollama.mjs` became `scripts/probe-gateway.mjs`.
+
+Before any run, all four chosen models (`anthropic/claude-haiku-5.5`, `openai/gpt-6.1-terra`,
+`z-ai/glm-5.4`, `deepseek/deepseek-v4.1-flash-1017`) answered 200 on all three endpoints.
+
+### Deploying (`scripts/deploy.sh`, `npm run deploy`)
+
+The deploy script uploads secrets with `wrangler deploy --secrets-file` from a temp file that
+is deleted on exit. The deployed Worker gets its own `BOX_TOKEN`, separate from the local one,
+saved with its URL in `~/.config/herdr-cf-sandbox/deployed.env`. Ollama points at `https://ollama.com`.
+Found while deploying:
+
+- **`instance_type` is rejected for DO-managed containers.** Wrangler reloaded on the config change
+  and the reload crashed `wrangler dev` mid-recording. The size is set in code instead:
+  `ctx.container.start({ instance: "standard-1" })`, which was already there.
+- **Secrets cap at 5.1 kB.** Base64 of the ChatGPT `auth.json` is 5.8 kB. The deploy now sends it raw and
+  minified as `CODEX_AUTH_JSON` (4.4 kB). The Worker accepts either form, and the script refuses any value over the limit.
+- **The first container starts after a fresh deploy failed** with a 5xx `internal error` (3 of 4
+  boxes). A retry a minute later worked. Box uploads now retry 5xx with backoff (2s, 4s, 8s), never
+  4xx, and log `member.upload_retry`. Upload rebuilds the repo from scratch, so it is safe to repeat.
+
+### Results
+
+| run | where | egress | merged tests | wall | notes |
+|---|---|---|---|---|---|
+| `runs/openrouter-local` | `wrangler dev` (Docker) | open | 20/20 | 99.7s | first OpenRouter run |
+| take 7 (`8-take7-openrouter-local`, video) | `wrangler dev` (Docker) | open | 20/20 | 95.9s | recorded in herdr |
+| plumbing (`shell` agents) | **Cloudflare** | allowlist | 10/20 (expected) | 29.9s | first try hit the deploy-time 5xx; cold starts 13-22s |
+| OpenRouter, unrecorded | **Cloudflare** | allowlist | 15/20 | 266.3s | pi stopped at its token limit (below) |
+| **take 8 (`9-take8-cloudflare-openrouter`, video)** | **Cloudflare** | **allowlist** | **20/20** | 457.9s | **4/4 pass on real Cloudflare Sandboxes** |
+
+Take 8 per member: claude/haiku-5.5 22.3s, codex/gpt-6.1-terra 19.2s (after a 19.8s cold start),
+pi/glm-5.4 38.3s, opencode/deepseek-v4.1-flash 429.5s. OpenRouter cost for all of §14: $0.65.
+
+### Bugs found by these runs
+
+- **pi hit its output limit but was reported as succeeded.** On Cloudflare, GLM 5.4 reasoned past pi's default
+  `maxTokens` (16,384 for custom models) and stopped with `stopReason: "length"` without writing a
+  line. The run showed `succeeded` and only the member's check caught it. Two fixes:
+  - the generated `models.json` sets `maxTokens: 65536`;
+  - `#outcome` treats `length` as `failed` ("output token limit reached before the task finished").
+- **Comparison specs always reported `verdict: error`.** With `integrate: false` the overall verdict
+  came only from the skipped merge step. `overallVerdict()` now decides it from the members: pass if all
+  pass, error if any was never measured, otherwise fail. RESULTS.md shows a "Comparison result" in this
+  mode. The 2026-11-28 model-eval run in `runs/dryrun` was affected.
+- **`demo/record.sh <spec>` recorded the default spec.** The script printed the plan for the spec it
+  was given, but the herdr `swarm` action always loaded `.herdr-swarm.json`. The action now honors
+  `HERDR_CF_SWARM_SPEC`, which the recording script sets.
+
+### OpenCode's long pauses are model reasoning, not a hang
+
+OpenCode was the slowest member in every OpenRouter run: 80s and 89s locally, 260s and 430s on Cloudflare.
+Its event stream had one long gap per run, 48-384s. Three findings:
+
+- Short calls to the same model return in about 1s, so the gaps aren't network or allowlist latency.
+  The gaps showed up locally with egress `open` too.
+- In a 3-model OpenCode comparison on Cloudflare (`unrecorded-cloud-runs/oc-or-*`), the slow model changed:
+  deepseek took 38s, minimax 226s and glm 297s. The slow steps carried 3,600-5,600 **reasoning** tokens.
+  OpenCode's JSON events don't stream reasoning, so a model thinking for minutes looks like a stall.
+- One gap doesn't fit: 384s before a 57-token reply with no reasoning. That's probably queueing at OpenRouter.
+
+No plugin change was made for this. Options to look at later: a lower reasoning effort for OpenCode, or
+OpenRouter provider sorting.
+
+### Keeping the public repo clean
+
+The deployed Worker's address names the account's workers.dev subdomain. It was replaced with
+`subdomain` in all text artifacts, and take 8's gif and mp4 were re-rendered from the cleaned
+`.cast` with the same `agg` and `ffmpeg` settings `demo/record.sh` uses.

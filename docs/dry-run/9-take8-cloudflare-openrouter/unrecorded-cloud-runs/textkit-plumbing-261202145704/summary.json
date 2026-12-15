@@ -1,0 +1,112 @@
+{
+  "runId": "textkit-plumbing-261202145704",
+  "spec": "textkit-plumbing",
+  "worker": "https://herdr-cf-sandbox.subdomain.workers.dev",
+  "snapshot": {
+    "files": 13,
+    "bytes": 10240,
+    "sha256": "68283322ddd391c1a371913ca32929ad6f07ba096888673724749f1aee8be585",
+    "head": "94f5f52",
+    "dirty": true
+  },
+  "wallSecs": 29.9,
+  "members": [
+    {
+      "id": "slugify",
+      "agent": "shell",
+      "provider": "native",
+      "model": null,
+      "box": "textkit-plumbing-261202145704-slugify",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 21512,
+      "agentSecs": 3.1,
+      "diffstat": {
+        "files": [
+          "src/slugify.js"
+        ],
+        "added": 1,
+        "removed": 1
+      },
+      "usage": {
+        "turns": 0,
+        "toolCalls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "costUsd": null,
+        "model": null
+      }
+    },
+    {
+      "id": "wordcount",
+      "agent": "shell",
+      "provider": "native",
+      "model": null,
+      "box": "textkit-plumbing-261202145704-wordcount",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 12842,
+      "agentSecs": 11.9,
+      "diffstat": {
+        "files": [
+          "src/wordcount.js"
+        ],
+        "added": 3,
+        "removed": 1
+      },
+      "usage": {
+        "turns": 0,
+        "toolCalls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "costUsd": null,
+        "model": null
+      }
+    },
+    {
+      "id": "titlecase",
+      "agent": "shell",
+      "provider": "native",
+      "model": null,
+      "box": "textkit-plumbing-261202145704-titlecase",
+      "state": "succeeded",
+      "verdict": "fail",
+      "uploadMs": 20472,
+      "agentSecs": 4.3,
+      "diffstat": {
+        "files": [],
+        "added": 0,
+        "removed": 0
+      },
+      "usage": {
+        "turns": 0,
+        "toolCalls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "costUsd": null,
+        "model": null
+      }
+    }
+  ],
+  "integration": {
+    "verdict": "fail",
+    "applied": [
+      "slugify",
+      "wordcount"
+    ],
+    "conflicts": [],
+    "diffstat": {
+      "files": [
+        "src/slugify.js",
+        "src/wordcount.js"
+      ],
+      "added": 4,
+      "removed": 2
+    },
+    "exitCode": 1,
+    "tests": {
+      "pass": 10,
+      "fail": 10
+    }
+  }
+}

@@ -107,8 +107,9 @@ Re-running a spec never touches an earlier run's boxes.
 |---|---|---|---|
 | `BOX_TOKEN` | `.dev.vars` / Worker secret | never | guards every route except `/health` |
 | `CLAUDE_CODE_OAUTH_TOKEN` | Worker secret | env of `claude` (and `pi` as `ANTHROPIC_OAUTH_TOKEN`) tasks only | native provider |
-| `CODEX_AUTH_JSON_B64` | Worker secret | `/root/.codex/auth.json`, written only before a native codex task | native provider |
+| `CODEX_AUTH_JSON` / `_B64` | Worker secret (raw form when deployed: secrets cap at 5.1 kB) | `/root/.codex/auth.json`, written only before a native codex task | native provider |
 | `OLLAMA_API_KEY` | Worker secret | env `OLLAMA_API_KEY` for ollama tasks | ollama provider |
+| `OPENROUTER_API_KEY` | Worker secret | env `OPENROUTER_API_KEY` for openrouter tasks (as `ANTHROPIC_AUTH_TOKEN` for claude) | openrouter provider |
 
 `scripts/build-dev-vars.sh` builds `.dev.vars` from logins already on the machine. It prints
 **which** credentials it found and never their values.
@@ -116,7 +117,8 @@ Re-running a spec never touches an earlier run's boxes.
 Egress:
 
 - `EGRESS_MODE=allowlist` (default): the container has no internet. HTTP and HTTPS are intercepted,
-  and only model and auth hosts (`api.anthropic.com`, `api.openai.com`, `chatgpt.com`, `ollama.com`, …) pass.
+  and only model and auth hosts (`api.anthropic.com`, `api.openai.com`, `chatgpt.com`, `ollama.com`, `openrouter.ai`, …) pass.
+  Verified on real Cloudflare with OpenRouter (2026-12-02).
 - `EGRESS_MODE=open`: direct internet. It is required for two things found in this build:
   - **ChatGPT-login Codex.** chatgpt.com answers requests re-originated by a Worker `fetch()` with a
     bot-block page.
@@ -145,7 +147,7 @@ Code's OAuth mode needs the token in its environment, so this needs per-agent wo
 
 | question | file |
 |---|---|
-| How is an agent launched / configured for a provider? | `worker/src/index.ts` `#command` |
+| How is an agent launched / configured for a provider? | `worker/src/index.ts` `#command`, `#gateway` (ollama, openrouter) |
 | How is success decided per agent? | `worker/src/index.ts` `#outcome`, `#settledButAlive` |
 | What does the swarm do, in order? | `src/swarm.mjs` `swarm()` |
 | How do remote agents appear in herdr? | `src/cli.mjs` `tail()`, `src/herdr.mjs` `reportAgent` |

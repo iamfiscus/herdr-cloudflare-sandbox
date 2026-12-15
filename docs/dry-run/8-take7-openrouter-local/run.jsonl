@@ -1,0 +1,32 @@
+{"ts":"2026-12-02T14:43:57.078Z","t":0,"type":"run.start","runId":"textkit-openrouter-261202144357","worker":"http://127.0.0.1:8799","members":["claude-slugify:claude","codex-wordcount:codex","pi-titlecase:pi","opencode-truncate:opencode"],"herdr":true}
+{"ts":"2026-12-02T14:43:57.107Z","t":0.03,"type":"worker.health","ok":true,"egress":"open"}
+{"ts":"2026-12-02T14:43:57.144Z","t":0.07,"type":"snapshot.packed","dir":".","files":13,"bytes":10240,"sha256":"2424a896d4d3b189","head":"94f5f52","dirty":true}
+{"ts":"2026-12-02T14:43:57.194Z","t":0.12,"type":"herdr.layout","panes":{"claude-slugify":"w1:p3","codex-wordcount":"w1:p4","pi-titlecase":"w1:p5","opencode-truncate":"w1:p6"}}
+{"ts":"2026-12-02T14:43:58.040Z","t":0.96,"type":"member.uploaded","member":"codex-wordcount","box":"textkit-openrouter-261202144357-codex-wordcount","ms":845,"baseline":"593b3bd4a555"}
+{"ts":"2026-12-02T14:43:58.041Z","t":0.96,"type":"member.uploaded","member":"opencode-truncate","box":"textkit-openrouter-261202144357-opencode-truncate","ms":845,"baseline":"593b3bd4a555"}
+{"ts":"2026-12-02T14:43:58.072Z","t":0.99,"type":"member.uploaded","member":"claude-slugify","box":"textkit-openrouter-261202144357-claude-slugify","ms":877,"baseline":"593b3bd4a555"}
+{"ts":"2026-12-02T14:43:58.079Z","t":1,"type":"member.uploaded","member":"pi-titlecase","box":"textkit-openrouter-261202144357-pi-titlecase","ms":883,"baseline":"593b3bd4a555"}
+{"ts":"2026-12-02T14:43:58.264Z","t":1.19,"type":"member.started","member":"codex-wordcount","agent":"codex","provider":"openrouter","model":"openai/gpt-6.1-terra"}
+{"ts":"2026-12-02T14:43:58.294Z","t":1.22,"type":"member.started","member":"claude-slugify","agent":"claude","provider":"openrouter","model":"anthropic/claude-haiku-5.5"}
+{"ts":"2026-12-02T14:43:58.349Z","t":1.27,"type":"member.started","member":"opencode-truncate","agent":"opencode","provider":"openrouter","model":"deepseek/deepseek-v4.1-flash-1017"}
+{"ts":"2026-12-02T14:43:58.396Z","t":1.32,"type":"member.started","member":"pi-titlecase","agent":"pi","provider":"openrouter","model":"z-ai/glm-5.4"}
+{"ts":"2026-12-02T14:44:11.042Z","t":13.96,"type":"member.finished","member":"claude-slugify","state":"succeeded","exitCode":0,"secs":12.7}
+{"ts":"2026-12-02T14:44:30.118Z","t":33.04,"type":"member.finished","member":"codex-wordcount","state":"succeeded","exitCode":0,"secs":31.9}
+{"ts":"2026-12-02T14:45:23.923Z","t":86.85,"type":"member.finished","member":"pi-titlecase","state":"succeeded","exitCode":0,"secs":85.5}
+{"ts":"2026-12-02T14:45:27.033Z","t":89.96,"type":"member.finished","member":"opencode-truncate","state":"succeeded","exitCode":0,"secs":88.7}
+{"ts":"2026-12-02T14:45:27.196Z","t":90.12,"type":"member.collected","member":"claude-slugify","files":["src/slugify.js"],"added":8,"removed":1,"turns":3,"toolCalls":2,"inputTokens":57661,"outputTokens":1088,"costUsd":0.0017998799999999998,"model":"anthropic/claude-haiku-5.5"}
+{"ts":"2026-12-02T14:45:27.976Z","t":90.9,"type":"member.graded","member":"claude-slugify","check":"node --test test/slugify.test.js","verdict":"pass","exitCode":0}
+{"ts":"2026-12-02T14:45:28.140Z","t":91.06,"type":"member.collected","member":"codex-wordcount","files":["src/wordcount.js"],"added":12,"removed":1,"turns":1,"toolCalls":4,"inputTokens":46144,"outputTokens":486,"costUsd":null,"model":null}
+{"ts":"2026-12-02T14:45:28.894Z","t":91.82,"type":"member.graded","member":"codex-wordcount","check":"node --test test/wordcount.test.js","verdict":"pass","exitCode":0}
+{"ts":"2026-12-02T14:45:29.097Z","t":92.02,"type":"member.collected","member":"pi-titlecase","files":["src/titlecase.js"],"added":78,"removed":1,"turns":10,"toolCalls":13,"inputTokens":15716,"outputTokens":25854,"costUsd":0.17358272,"model":"z-ai/glm-5.4"}
+{"ts":"2026-12-02T14:45:29.882Z","t":92.81,"type":"member.graded","member":"pi-titlecase","check":"node --test test/titlecase.test.js","verdict":"pass","exitCode":0}
+{"ts":"2026-12-02T14:45:30.044Z","t":92.97,"type":"member.collected","member":"opencode-truncate","files":["src/truncate.js"],"added":20,"removed":2,"turns":4,"toolCalls":3,"inputTokens":9581,"outputTokens":420,"costUsd":0,"model":null}
+{"ts":"2026-12-02T14:45:30.815Z","t":93.74,"type":"member.graded","member":"opencode-truncate","check":"node --test test/truncate.test.js","verdict":"pass","exitCode":0}
+{"ts":"2026-12-02T14:45:31.485Z","t":94.41,"type":"integrate.uploaded","box":"textkit-openrouter-261202144357-integrate"}
+{"ts":"2026-12-02T14:45:31.589Z","t":94.51,"type":"integrate.applied","member":"claude-slugify"}
+{"ts":"2026-12-02T14:45:31.691Z","t":94.61,"type":"integrate.applied","member":"codex-wordcount"}
+{"ts":"2026-12-02T14:45:31.793Z","t":94.72,"type":"integrate.applied","member":"pi-titlecase"}
+{"ts":"2026-12-02T14:45:31.900Z","t":94.82,"type":"integrate.applied","member":"opencode-truncate"}
+{"ts":"2026-12-02T14:45:33.000Z","t":95.92,"type":"integrate.graded","verdict":"pass","applied":["claude-slugify","codex-wordcount","pi-titlecase","opencode-truncate"],"conflicts":[],"tests":{"pass":20,"fail":0}}
+{"ts":"2026-12-02T14:45:33.000Z","t":95.92,"type":"run.end","verdict":"pass","wallSecs":95.9,"results":"~/dev/oss/herdr/herdr-cloudflare-sandbox/runs/dryrun/textkit-openrouter-261202144357/RESULTS.md"}
+{"ts":"2026-12-02T14:45:33.197Z","t":96.12,"type":"boxes.destroyed","count":5}

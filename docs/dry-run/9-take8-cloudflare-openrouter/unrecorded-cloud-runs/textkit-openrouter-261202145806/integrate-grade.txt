@@ -1,0 +1,92 @@
+$ node --test
+exit 1
+
+✔ lowercases and joins words with hyphens (11.03154ms)
+✔ strips punctuation (0.180321ms)
+✔ collapses whitespace and separators (0.140171ms)
+✔ transliterates accents (0.553791ms)
+✔ empty input gives empty slug (0.133571ms)
+✖ capitalizes each word (1.036616ms)
+✖ keeps small words lowercase mid-title (0.197888ms)
+✖ always capitalizes first and last word (0.11365ms)
+✖ normalizes shouting (0.094702ms)
+✖ preserves hyphenated parts (0.110496ms)
+✔ leaves short text alone (0.934764ms)
+✔ cuts at a word boundary and adds an ellipsis (0.222144ms)
+✔ ellipsis counts toward max (0.233782ms)
+✔ hard-cuts a single long word (0.099059ms)
+✔ trims trailing punctuation before the ellipsis (0.124076ms)
+✔ counts words case-insensitively (4.830321ms)
+✔ ignores punctuation (0.184987ms)
+✔ keeps apostrophes inside words (0.151037ms)
+✔ empty input gives empty object (0.108613ms)
+✔ keys are ordered by first appearance (0.347832ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 15
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 366.878133
+
+✖ failing tests:
+
+test at test/titlecase.test.js:5:1
+✖ capitalizes each word (1.036616ms)
+  Error: titleCase: not implemented
+      at titleCase (file:///workspace/repo/src/titlecase.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/titlecase.test.js:5:50)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+
+test at test/titlecase.test.js:6:1
+✖ keeps small words lowercase mid-title (0.197888ms)
+  Error: titleCase: not implemented
+      at titleCase (file:///workspace/repo/src/titlecase.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/titlecase.test.js:6:66)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+test at test/titlecase.test.js:7:1
+✖ always capitalizes first and last word (0.11365ms)
+  Error: titleCase: not implemented
+      at titleCase (file:///workspace/repo/src/titlecase.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/titlecase.test.js:7:67)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+
+test at test/titlecase.test.js:8:1
+✖ normalizes shouting (0.094702ms)
+  Error: titleCase: not implemented
+      at titleCase (file:///workspace/repo/src/titlecase.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/titlecase.test.js:8:48)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+
+test at test/titlecase.test.js:9:1
+✖ preserves hyphenated parts (0.110496ms)
+  Error: titleCase: not implemented
+      at titleCase (file:///workspace/repo/src/titlecase.js:2:9)
+      at TestContext.<anonymous> (file:///workspace/repo/test/titlecase.test.js:9:55)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+

@@ -1,0 +1,143 @@
+{
+  "runId": "textkit-openrouter-261202145806",
+  "spec": "textkit-openrouter",
+  "worker": "https://herdr-cf-sandbox.subdomain.workers.dev",
+  "snapshot": {
+    "files": 13,
+    "bytes": 10240,
+    "sha256": "2a1b8227b2bcde1e673e9deaa6d846a6b1e3770619f96186c8ba0c3bda772819",
+    "head": "94f5f52",
+    "dirty": true
+  },
+  "wallSecs": 266.3,
+  "members": [
+    {
+      "id": "claude-slugify",
+      "agent": "claude",
+      "provider": "openrouter",
+      "model": "anthropic/claude-haiku-5.5",
+      "box": "textkit-openrouter-261202145806-claude-slugify",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 846,
+      "agentSecs": 10,
+      "diffstat": {
+        "files": [
+          "src/slugify.js"
+        ],
+        "added": 7,
+        "removed": 1
+      },
+      "usage": {
+        "turns": 3,
+        "toolCalls": 2,
+        "inputTokens": 57364,
+        "outputTokens": 852,
+        "costUsd": 0.0032785600000000002,
+        "model": "anthropic/claude-haiku-5.5"
+      },
+      "result": "I implemented `slugify(text)` in `src/slugify.js`, and all 5 tests in `node --test test/slugify.test.js` pass.\n\nThe function normalizes to NFKD and strips the combining accent marks, so \"Crème Brûlée\" becomes \"creme brulee\". It lowercases, deletes apostrophes outright so \"It's\" becomes \"its\" rather than splitting, and turns each run of other non-alphanumerics into a single hyphen. Leading and trailing hyphens are trimmed.\n\nOne limitation: characters with no ASCII decomposition, such as non-Latin scripts, are dropped, so those inputs produce an empty or partial slug. The tests don't cover that "
+    },
+    {
+      "id": "codex-wordcount",
+      "agent": "codex",
+      "provider": "openrouter",
+      "model": "openai/gpt-6.1-terra",
+      "box": "textkit-openrouter-261202145806-codex-wordcount",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 542,
+      "agentSecs": 20.1,
+      "diffstat": {
+        "files": [
+          "src/wordcount.js"
+        ],
+        "added": 12,
+        "removed": 1
+      },
+      "usage": {
+        "turns": 1,
+        "toolCalls": 4,
+        "inputTokens": 34299,
+        "outputTokens": 458,
+        "costUsd": null,
+        "model": null
+      },
+      "result": "Implemented case-insensitive word counting in [wordcount.js](/workspace/repo/src/wordcount.js), including internal apostrophes and punctuation handling.\n\nAll five word count tests pass."
+    },
+    {
+      "id": "pi-titlecase",
+      "agent": "pi",
+      "provider": "openrouter",
+      "model": "z-ai/glm-5.4",
+      "box": "textkit-openrouter-261202145806-pi-titlecase",
+      "state": "succeeded",
+      "verdict": "fail",
+      "uploadMs": 1258,
+      "agentSecs": 91.6,
+      "diffstat": {
+        "files": [],
+        "added": 0,
+        "removed": 0
+      },
+      "usage": {
+        "turns": 3,
+        "toolCalls": 6,
+        "inputTokens": 6515,
+        "outputTokens": 16508,
+        "costUsd": 0.043281712,
+        "model": "z-ai/glm-5.4"
+      }
+    },
+    {
+      "id": "opencode-truncate",
+      "agent": "opencode",
+      "provider": "openrouter",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "box": "textkit-openrouter-261202145806-opencode-truncate",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 938,
+      "agentSecs": 259.8,
+      "diffstat": {
+        "files": [
+          "src/truncate.js"
+        ],
+        "added": 15,
+        "removed": 1
+      },
+      "usage": {
+        "turns": 4,
+        "toolCalls": 5,
+        "inputTokens": 24219,
+        "outputTokens": 504,
+        "costUsd": 0,
+        "model": null
+      },
+      "result": "Implemented `truncate(text, max)` in `src/truncate.js`. It returns short text unchanged, otherwise cuts to `max` including a one-char ellipsis, backs up to the last word boundary when splitting a word, hard-cuts single long words, and strips trailing whitespace/punctuation. All 5 tests pass."
+    }
+  ],
+  "integration": {
+    "verdict": "fail",
+    "applied": [
+      "claude-slugify",
+      "codex-wordcount",
+      "opencode-truncate"
+    ],
+    "conflicts": [],
+    "diffstat": {
+      "files": [
+        "src/slugify.js",
+        "src/truncate.js",
+        "src/wordcount.js"
+      ],
+      "added": 34,
+      "removed": 3
+    },
+    "exitCode": 1,
+    "tests": {
+      "pass": 15,
+      "fail": 5
+    }
+  }
+}

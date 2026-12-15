@@ -1,0 +1,8 @@
+{
+  "state": "succeeded",
+  "result": "Done. Only `src/titlecase.js` was changed; nothing committed.\n\n## Summary\n\n**`src/titlecase.js`** — implemented `titleCase(text)` in plain ES-module JavaScript with no dependencies. `node --test test/titlecase.test.js` passes (5/5).\n\nBehavior:\n- **Capitalizes each word** – the first letter is uppercased and the rest lowercased, so `WAR AND PEACE` → `War and Peace`.\n- **Small words** (articles, coordinating conjunctions, short prepositions: *a, an, the, and, but, or, nor, for, yet, so, as, at, by, if, in, of, off, on, out, per, to, up, v, via, vs*) stay lowercase mid-title, but the **first and last words** are always capitalized (*a tale to live in* → *A Tale to Live In*). The check is case-insensitive, so already-title-cased input is left unchanged.\n- **Hyphenated compounds** keep their hyphens: the first and last parts are capitalized and small words in between stay lowercase (*state-of-the-art* → *State-of-the-Art*, *mother-in-law* → *Mother-in-Law*).\n- Preserves original whitespace and punctuation, ignoring quote marks/brackets around words when classifying them (*\"the rings\"* → *\"the Rings\"*). Handles non-ASCII letters (`école` → `École`), and leaves number suffixes like `42nd` alone.\n- Non-string input throws a `TypeError`; an empty string returns `\"\"`.\n\nOne note for the merger: my first draft capitalized every part of a hyphenated compound (`State-Of-The-Art`), which failed the \"preserves hyphenated parts\" test; the final version applies the small-word rule inside compounds as the test requires.",
+  "agent": "pi",
+  "exitCode": 0,
+  "startedAt": 1796222638393,
+  "endedAt": 1796222722999
+}

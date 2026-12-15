@@ -1,0 +1,12 @@
+Implement the textkit library (see README.md). Each function in src/ is a stub that throws; the tests in test/ define the required behavior.
+
+You are "pi-titlecase", one member of a 4-agent swarm working in separate sandboxes on the same snapshot of this repository. The other members are: claude-slugify (claude), codex-wordcount (codex), opencode-truncate (opencode). Their work will be merged with yours as git patches, so stay inside your part to avoid conflicts.
+
+YOUR PART:
+Implement titleCase(text) in src/titlecase.js. Make `node --test test/titlecase.test.js` pass.
+
+- Only edit the one source file you are assigned. Do not modify any test file or any other member's file.
+- Use plain modern JavaScript (ES modules, no dependencies).
+- Verify your part with: node --test test/titlecase.test.js
+- Do not commit. Leave your changes in the working tree.
+- When finished, reply with a short summary of what you changed.

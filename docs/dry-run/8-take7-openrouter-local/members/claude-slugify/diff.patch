@@ -1,0 +1,16 @@
+diff --git a/src/slugify.js b/src/slugify.js
+index ed9be19..0c792af 100644
+--- a/src/slugify.js
++++ b/src/slugify.js
+@@ -1,3 +1,10 @@
++// Convert text to a URL-friendly slug: lowercase ASCII-ish words joined by hyphens.
+ export function slugify(text) {
+-  throw new Error("slugify: not implemented");
++  return String(text)
++    .normalize("NFKD")
++    .replace(/\p{M}+/gu, "") // strip combining marks (accents), e.g. "é" -> "e"
++    .toLowerCase()
++    .replace(/['’]/g, "") // apostrophes join words rather than splitting them
++    .replace(/[^\p{L}\p{N}]+/gu, "-") // any run of other characters becomes one hyphen
++    .replace(/^-+|-+$/g, ""); // trim leading/trailing hyphens
+ }

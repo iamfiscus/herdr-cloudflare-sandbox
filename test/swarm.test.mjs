@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BOX_NAME_MAX, boxNameFor, diffstat, loadSpec, memberPrompt, parseNodeTest, renderResults, resolveModel } from "../src/swarm.mjs";
+import { BOX_NAME_MAX, boxNameFor, diffstat, loadSpec, memberPrompt, overallVerdict, parseNodeTest, renderResults, resolveModel } from "../src/swarm.mjs";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -130,4 +130,31 @@ test("loadSpec rejects ids that only differ after slugging, and reserved/empty i
   assert.throws(() => loadSpec(p), /reserved/);
   write([m("integrate")], { integrate: false });
   assert.doesNotThrow(() => loadSpec(p));
+});
+
+test("withRetry retries 5xx with backoff, never 4xx", async () => {
+  const { withRetry, BoxError } = await import("../src/client.mjs");
+  const noSleep = { sleep: async () => {} };
+  let n = 0;
+  const seen = [];
+  const ok = await withRetry(async () => { if (++n < 3) throw new BoxError("boom", 500); return "up"; }, (r) => seen.push(r.delayMs), noSleep);
+  assert.equal(ok, "up");
+  assert.deepEqual(seen, [2000, 4000]);
+  let m = 0;
+  await assert.rejects(withRetry(async () => { m++; throw new BoxError("nope", 401); }, undefined, noSleep), /nope/);
+  assert.equal(m, 1);
+  let k = 0;
+  await assert.rejects(withRetry(async () => { k++; throw new BoxError("down", 503); }, undefined, noSleep), /down/);
+  assert.equal(k, 4);
+});
+
+// Regression: comparison specs (integrate: false) always reported verdict "error", even
+// when every member passed, because the verdict came only from the skipped merge step.
+test("overallVerdict: comparison mode is decided by the members", () => {
+  const cmp = { integrate: false };
+  const skipped = { verdict: "skipped" };
+  assert.equal(overallVerdict(cmp, [{ verdict: "pass" }, { verdict: "pass" }], skipped), "pass");
+  assert.equal(overallVerdict(cmp, [{ verdict: "pass" }, { verdict: "fail" }], skipped), "fail");
+  assert.equal(overallVerdict(cmp, [{ verdict: "fail" }, { verdict: "error" }], skipped), "error");
+  assert.equal(overallVerdict({}, [{ verdict: "pass" }], { verdict: "fail" }), "fail", "integrated runs use the merge verdict");
 });
