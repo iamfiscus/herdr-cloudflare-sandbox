@@ -158,3 +158,49 @@ test("overallVerdict: comparison mode is decided by the members", () => {
   assert.equal(overallVerdict(cmp, [{ verdict: "fail" }, { verdict: "error" }], skipped), "error");
   assert.equal(overallVerdict({}, [{ verdict: "pass" }], { verdict: "fail" }), "fail", "integrated runs use the merge verdict");
 });
+
+test("resolveModel: no provider anywhere means auto (the Worker picks cloudflare or native)", () => {
+  const s = { name: "t", task: "x", members: [{ id: "c", agent: "claude", prompt: "p" }] };
+  assert.deepEqual(resolveModel(s, s.members[0], {}), { provider: "auto", model: undefined });
+  const d = { ...s, defaults: { models: { claude: "claude-haiku-5-5" } } };
+  assert.equal(resolveModel(d, d.members[0], {}).model, "claude-haiku-5-5", "defaults.models belong to the auto default");
+});
+
+test("resolveModel: spec.providers defines a custom endpoint; unknown names are rejected", () => {
+  const s = {
+    name: "t", task: "x",
+    providers: { myco: { baseUrl: "https://llm.myco.dev", keyEnv: "MYCO_API_KEY" } },
+    members: [{ id: "p", agent: "pi", provider: "myco", model: "m1", prompt: "p" }, { id: "q", agent: "pi", provider: "nope", prompt: "p" }],
+  };
+  assert.deepEqual(resolveModel(s, s.members[0], {}), {
+    provider: "myco", model: "m1", custom: { name: "myco", baseUrl: "https://llm.myco.dev", keyEnv: "MYCO_API_KEY" },
+  });
+  assert.throws(() => resolveModel(s, s.members[1], {}), /unknown provider "nope"/);
+});
+
+test("loadSpec validates spec.providers", () => {
+  const dir = mkdtempSync(join(tmpdir(), "cfsw-"));
+  const write = (providers) => {
+    const p = join(dir, `${Math.random()}.json`);
+    writeFileSync(p, JSON.stringify({ name: "t", task: "x", providers, members: [{ id: "a", agent: "pi", prompt: "p" }] }));
+    return p;
+  };
+  assert.throws(() => loadSpec(write({ cloudflare: { baseUrl: "https://x" } })), /built-in provider name/);
+  assert.throws(() => loadSpec(write({ myco: {} })), /needs a baseUrl/);
+  assert.throws(() => loadSpec(write({ myco: { baseUrl: "https://x", keyEnv: "BOX_TOKEN" } })), /keyEnv must look like/);
+  assert.ok(loadSpec(write({ myco: { baseUrl: "https://x", keyEnv: "MYCO_API_KEY" } })));
+});
+
+test("gemini stream-json: lines and usage", () => {
+  const events = [
+    { type: "init", model: "gemini-3.5-flash" },
+    { type: "message", role: "assistant", content: "Done", delta: true },
+    { type: "tool_use", tool_name: "run_shell_command", parameters: { command: "node --test" } },
+    { type: "tool_result", status: "success" },
+    { type: "result", status: "success", stats: { input_tokens: 120, output_tokens: 30, tool_calls: 1, duration_ms: 2500 } },
+  ];
+  assert.equal(formatEvent("gemini", events[2]), "🔧 run_shell_command node --test");
+  assert.equal(formatEvent("gemini", events[4]), "✓ result (1 tools, 2.5s)");
+  const u = summarizeUsage("gemini", events);
+  assert.deepEqual([u.model, u.toolCalls, u.inputTokens, u.outputTokens], ["gemini-3.5-flash", 1, 120, 30]);
+});

@@ -2,7 +2,7 @@
 //
 // One Durable Object + Container per sandbox name. A sandbox receives a snapshot of a
 // local worktree (tar.gz), runs ONE coding agent task at a time in the background
-// (claude | codex | pi), streams the agent's JSON events, and hands its changes back
+// (claude | codex | pi | opencode | gemini), streams the agent's JSON events, and hands its changes back
 // as a git diff against the uploaded baseline. The `cf-box` CLI (../../src) drives it;
 // herdr drives the CLI.
 //
@@ -10,6 +10,16 @@
 
 import { Files, SandboxFileError, SandboxProtocolError } from "@cloudflare/sandbox";
 import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";
+import {
+  AGENTS, ALLOWED_HOSTS, GATEWAY_HOST, PROVIDERS,
+  checkCustomProvider, customHost, defaultModel, gatewayReady, gatewayRequest, resolveProvider, routeGateway,
+} from "./routing.ts";
+import type { AgentName, CustomProvider, Provider, RoutingEnv } from "./routing.ts";
+
+// Provider routing lives in ./routing.ts (no Workers imports, so node --test can load it).
+// Re-exported so this module's public surface is unchanged.
+export { checkCustomProvider, gatewayRequest, resolveProvider } from "./routing.ts";
+export type { CustomProvider } from "./routing.ts";
 
 // ---------------------------------------------------------------------------- paths
 const REPO = "/workspace/repo";
@@ -43,22 +53,7 @@ const TASK_SCRIPT = `echo $$ >${PID}
 "$@" </dev/null >${EVENTS} 2>${STDERR}
 printf '%s\\n' "$?" >${EXIT_CODE}.tmp && mv ${EXIT_CODE}.tmp ${EXIT_CODE}`;
 
-// Hosts the agents need. Everything else gets a 403 from the Outbound entrypoint.
-const ALLOWED_HOSTS = new Set([
-  "api.anthropic.com",
-  "platform.claude.com",
-  "claude.ai",
-  "api.openai.com",
-  "chatgpt.com",
-  "auth.openai.com",
-  "github.com",
-  "registry.npmjs.org",
-  "ollama.com",
-  "openrouter.ai",
-  "models.dev",
-]);
-
-export interface Env {
+export interface Env extends RoutingEnv {
   SANDBOX: DurableObjectNamespace<SwarmSandbox>;
   BOX_TOKEN: string;
   EGRESS_MODE?: "allowlist" | "open";
@@ -68,16 +63,8 @@ export interface Env {
   CODEX_AUTH_JSON_B64?: string;
   CODEX_AUTH_JSON?: string; // raw form: deployed secrets cap at 5.1 kB and base64 of auth.json exceeds it
   OPENAI_API_KEY?: string;
-  OLLAMA_BASE_URL?: string;
-  OLLAMA_API_KEY?: string;
-  OPENROUTER_BASE_URL?: string;
-  OPENROUTER_API_KEY?: string;
+  GEMINI_API_KEY?: string;
 }
-
-type AgentName = "claude" | "codex" | "pi" | "opencode" | "shell";
-const AGENTS: AgentName[] = ["claude", "codex", "pi", "opencode", "shell"];
-type Provider = "native" | "ollama" | "openrouter";
-const PROVIDERS: Provider[] = ["native", "ollama", "openrouter"];
 
 export type TaskOutcome = { state: "succeeded"; result: string } | { state: "failed"; error: string };
 export type TaskStatus =
@@ -93,18 +80,26 @@ export interface CommandResult {
 }
 
 // ------------------------------------------------------------------- egress policy
-export class Outbound extends WorkerEntrypoint<Env> {
+// props.hosts: extra hosts for this box's custom provider (set per task).
+export class Outbound extends WorkerEntrypoint<Env, { hosts?: string[] }> {
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
     if (url.protocol !== "https:") {
       return new Response(`${url.hostname} is reachable only over HTTPS\n`, { status: 403 });
     }
-    if (!ALLOWED_HOSTS.has(url.hostname)) {
+    const extra = this.ctx.props?.hosts ?? [];
+    if (!ALLOWED_HOSTS.has(url.hostname) && !extra.includes(url.hostname)) {
       console.log({ event: "egress.denied", host: url.hostname });
       return new Response(`${url.hostname} is not reachable from this sandbox\n`, { status: 403 });
     }
+    if (url.hostname === GATEWAY_HOST) return gatewayFetch(request, url, this.env);
     return fetch(request);
   }
+}
+
+async function gatewayFetch(request: Request, url: URL, env: Env): Promise<Response> {
+  const out = gatewayRequest(request, url, env);
+  return out instanceof Response ? out : fetch(out);
 }
 
 // --------------------------------------------------------------- the sandbox (DO)
@@ -127,8 +122,16 @@ export class SwarmSandbox extends DurableObject<Env> {
     return this.env.EGRESS_MODE === "open";
   }
 
+  // In open mode only the gateway host is intercepted, so only Node's extra CA is needed
+  // (SSL_CERT_FILE would replace the system bundle and break every other host).
   get #trust(): Record<string, string> {
-    return this.#open ? {} : TRUST_ENV;
+    if (!this.#open) return TRUST_ENV;
+    return gatewayReady(this.env) ? { NODE_EXTRA_CA_CERTS: CA_PATH } : {};
+  }
+
+  #outbound(hosts: string[] = []): Fetcher {
+    return (this.ctx as unknown as { exports: { Outbound: (o: { props: object }) => Fetcher } })
+      .exports.Outbound({ props: { hosts } });
   }
 
   async #ensure(name: string): Promise<void> {
@@ -141,10 +144,12 @@ export class SwarmSandbox extends DurableObject<Env> {
       labels: { app: "herdr-cf-sandbox", sandbox: name },
     });
     if (!this.#open) {
-      const outbound = (this.ctx as unknown as { exports: { Outbound: (p: object) => Fetcher } })
-        .exports.Outbound({});
+      const outbound = this.#outbound();
       await this.#container.interceptAllOutboundHttp(outbound);
       await this.#container.interceptOutboundHttps("*", outbound);
+    } else if (gatewayReady(this.env)) {
+      // Open egress still keeps the gateway token out of the box.
+      await this.#container.interceptOutboundHttps(GATEWAY_HOST, this.#outbound());
     }
     await this.#container.setInactivityTimeout(INACTIVITY_TIMEOUT_MS);
   }
@@ -167,13 +172,22 @@ export class SwarmSandbox extends DurableObject<Env> {
     );
   }
 
-  startTask(name: string, agent: AgentName, prompt: string, provider: Provider = "native", model?: string): Promise<"started" | "busy"> {
+  startTask(
+    name: string, agent: AgentName, prompt: string, requested: Provider = "auto", model?: string, custom?: CustomProvider,
+  ): Promise<{ state: "busy" } | { state: "started"; provider: Provider; model: string | null }> {
     return this.ctx.blockConcurrencyWhile(async () => {
       await this.#ensure(name);
-      if ((await this.#status()).state === "running") return "busy";
+      if ((await this.#status()).state === "running") return { state: "busy" };
+      const provider = resolveProvider(requested, agent, this.env);
+      model = defaultModel(provider, agent, model);
+      if (provider === "custom") {
+        // Let this box reach the custom endpoint (allowlist mode).
+        const host = customHost(custom);
+        if (!this.#open && !ALLOWED_HOSTS.has(host)) await this.#container.interceptOutboundHttps("*", this.#outbound([host]));
+      }
       await this.#files.remove(TASK_DIR, { recursive: true, force: true });
       await this.#files.mkdir(TASK_DIR);
-      const { argv, env } = await this.#command(agent, prompt, provider, model);
+      const { argv, env } = await this.#command(agent, prompt, provider, model, custom);
       await this.#container.exec(["/bin/sh", "-c", TASK_SCRIPT, "agent", ...argv], {
         cwd: REPO,
         env: { ...this.#trust, HOME: "/root", ...env },
@@ -184,7 +198,7 @@ export class SwarmSandbox extends DurableObject<Env> {
       for (let i = 0; i < 20 && (await this.#optional(PID)) === undefined; i++) await scheduler.wait(50);
       this.ctx.storage.kv.put("task", JSON.stringify({ agent, provider, model: model ?? null, startedAt: Date.now() }));
       await this.ctx.storage.setAlarm(Date.now() + TASK_CHECK_INTERVAL_MS);
-      return "started";
+      return { state: "started", provider, model: model ?? null };
     });
   }
 
@@ -246,37 +260,16 @@ export class SwarmSandbox extends DurableObject<Env> {
   }
 
   // ---------------------------------------------------------------- agent adapters
-  //
-  // provider "native": the agent's own login (Claude OAuth token, ChatGPT session, ...).
-  // Every other provider is a GATEWAY: one base URL that speaks Anthropic Messages
-  // (`<base>/v1/messages`, for Claude Code), OpenAI Responses (`<base>/v1/responses`, for
-  // Codex) and Chat Completions (`<base>/v1/chat/completions`, for pi and OpenCode).
-  //   ollama      OLLAMA_BASE_URL. Local dev: http://host.docker.internal:11434 (your signed-in
-  //               daemon proxies `:cloud` models). Deployed: https://ollama.com + OLLAMA_API_KEY.
-  //               Recipes: docs.ollama.com/integrations/{claude-code,codex,pi,opencode}
-  //   openrouter  https://openrouter.ai/api + OPENROUTER_API_KEY. Model ids are OpenRouter slugs
-  //               (`anthropic/claude-sonnet-4.5`, `z-ai/glm-4.6`, ...).
-  //               Recipes: openrouter.ai/docs/cookbook/coding-agents/{claude-code-integration,codex-cli,opencode-integration}
-  // The per-agent provider ids end in `-cf` where the agent reserves the plain name
-  // (Codex reserves `ollama`; built-in `openrouter` providers would want their own auth files).
-  #gateway(provider: Exclude<Provider, "native">): { id: string; name: string; base: string; keyEnv: string; key: string } {
-    if (provider === "openrouter") {
-      const key = this.env.OPENROUTER_API_KEY;
-      if (!key) throw new Error("provider openrouter needs the OPENROUTER_API_KEY secret");
-      return {
-        id: "openrouter-cf", name: "OpenRouter", keyEnv: "OPENROUTER_API_KEY", key,
-        base: (this.env.OPENROUTER_BASE_URL ?? "https://openrouter.ai/api").replace(/\/$/, ""),
-      };
+  // How each routed provider is reached (and why): routeGateway in ./routing.ts.
+  async #command(
+    agent: AgentName, prompt: string, provider: Provider, model?: string, custom?: CustomProvider,
+  ): Promise<{ argv: string[]; env: Record<string, string> }> {
+    const routed = provider !== "native" && agent !== "shell";
+    if (routed && !model && !(provider === "cloudflare" && agent === "gemini")) {
+      throw new Error(`provider ${provider} needs a model for ${agent}`);
     }
-    return {
-      id: "ollama-cf", name: "Ollama", keyEnv: "OLLAMA_API_KEY", key: this.env.OLLAMA_API_KEY ?? "ollama",
-      base: (this.env.OLLAMA_BASE_URL ?? "http://host.docker.internal:11434").replace(/\/$/, ""),
-    };
-  }
-
-  async #command(agent: AgentName, prompt: string, provider: Provider, model?: string): Promise<{ argv: string[]; env: Record<string, string> }> {
-    const gw = provider === "native" || agent === "shell" ? undefined : this.#gateway(provider);
-    if (gw && !model) throw new Error(`provider ${provider} needs a model for ${agent}`);
+    const gw = routed ? routeGateway(this.env, provider, agent, model ?? "", custom) : undefined;
+    if (gw) model = gw.model || undefined;
     switch (agent) {
       case "claude": {
         const env: Record<string, string> = {
@@ -307,7 +300,7 @@ export class SwarmSandbox extends DurableObject<Env> {
           env[gw.keyEnv] = gw.key;
           providerArgs.push(
             "--config", `model_provider="${gw.id}"`,
-            "--config", `model_providers.${gw.id}={ name = "${gw.name} (herdr-cf-sandbox)", base_url = ${JSON.stringify(`${gw.base}/v1`)}, wire_api = "responses", env_key = "${gw.keyEnv}" }`,
+            "--config", `model_providers.${gw.id}={ name = "${gw.name} (herdr-cf-sandbox)", base_url = ${JSON.stringify(`${gw.base}${gw.v1}`)}, wire_api = "responses", env_key = "${gw.keyEnv}" }`,
             "--config", 'web_search="disabled"',
           );
         } else {
@@ -338,7 +331,7 @@ export class SwarmSandbox extends DurableObject<Env> {
       }
       case "pi": {
         const env: Record<string, string> = { PI_OFFLINE: "1", PI_SKIP_VERSION_CHECK: "1", PI_TELEMETRY: "0" };
-        let modelArg = model ?? this.env.PI_MODEL ?? "anthropic/claude-sonnet-4-5";
+        let modelArg = model ?? this.env.PI_MODEL ?? "anthropic/claude-sonnet-5-5";
         if (gw) {
           env[gw.keyEnv] = gw.key;
           await this.#files.mkdir("/root/.pi/agent", { recursive: true });
@@ -347,7 +340,10 @@ export class SwarmSandbox extends DurableObject<Env> {
               // pi defaults custom models to maxTokens 16384; reasoning models (z-ai/glm-5.4 on the
               // first real-Cloudflare run) spent all of it thinking and stopped with "length"
               // before writing a line. 64k leaves room to think and then act.
-              [gw.id]: { baseUrl: `${gw.base}/v1`, api: "openai-completions", apiKey: `$${gw.keyEnv}`, models: [{ id: model, maxTokens: 65536 }] },
+              [gw.id]: {
+                baseUrl: `${gw.base}${gw.v1}`, api: gw.api ?? "openai-completions", apiKey: `$${gw.keyEnv}`,
+                models: [{ id: model, maxTokens: gw.api === "anthropic-messages" ? 32000 : 65536 }],
+              },
             },
           }, null, 2));
           modelArg = `${gw.id}/${model}`;
@@ -370,7 +366,7 @@ export class SwarmSandbox extends DurableObject<Env> {
               [gw.id]: {
                 npm: "@ai-sdk/openai-compatible",
                 name: gw.name,
-                options: { baseURL: `${gw.base}/v1`, apiKey: `{env:${gw.keyEnv}}` },
+                options: { baseURL: `${gw.base}${gw.v1}`, apiKey: `{env:${gw.keyEnv}}` },
                 models: { [model!]: { name: model } },
               },
             },
@@ -380,8 +376,35 @@ export class SwarmSandbox extends DurableObject<Env> {
           if (this.env.ANTHROPIC_API_KEY) env.ANTHROPIC_API_KEY = this.env.ANTHROPIC_API_KEY;
           if (this.env.OPENAI_API_KEY) env.OPENAI_API_KEY = this.env.OPENAI_API_KEY;
         }
+        // Warm-up: in a fresh box the first `opencode run` often stalled 4-8 minutes after the
+        // model had replied (CPU-bound, no network); later runs took ~30s. A model-free
+        // `opencode models` in the repo first (6-12s) avoided the stall. Doing it at image
+        // build time did not. See docs/JOURNAL.md, "OpenCode first-run stall".
         return {
-          argv: ["opencode", "run", "--format", "json", "--auto", ...(modelArg ? ["-m", modelArg] : []), prompt],
+          argv: [
+            "/bin/sh", "-c", 'opencode models >/dev/null 2>&1; exec opencode "$@"', "opencode",
+            "run", "--format", "json", "--auto", ...(modelArg ? ["-m", modelArg] : []), prompt,
+          ],
+          env,
+        };
+      }
+      case "gemini": {
+        // Gemini CLI speaks only the Gemini API: native GEMINI_API_KEY, or cloudflare's
+        // `/google-ai-studio` route. Its settings turn off telemetry, update checks and the
+        // folder-trust prompt (the box is the sandbox).
+        if (gw && provider !== "cloudflare") throw new Error(`gemini supports providers native and cloudflare, not ${provider}`);
+        const env: Record<string, string> = { GEMINI_CLI_NO_RELAUNCH: "true" };
+        if (gw) Object.assign(env, { GOOGLE_GEMINI_BASE_URL: gw.base, GEMINI_API_KEY: gw.key });
+        else if (this.env.GEMINI_API_KEY) env.GEMINI_API_KEY = this.env.GEMINI_API_KEY;
+        await this.#files.mkdir("/root/.gemini", { recursive: true });
+        await this.#files.writeFile("/root/.gemini/settings.json", JSON.stringify({
+          security: { auth: { selectedType: "gemini-api-key" }, folderTrust: { enabled: false } },
+          privacy: { usageStatisticsEnabled: false },
+          telemetry: { enabled: false },
+          general: { disableAutoUpdate: true, disableUpdateNag: true },
+        }, null, 2));
+        return {
+          argv: ["gemini", "--output-format", "stream-json", "--yolo", "--skip-trust", ...(model ? ["-m", model] : []), "-p", prompt],
           env,
         };
       }
@@ -435,6 +458,16 @@ export class SwarmSandbox extends DurableObject<Env> {
         .map((e) => e.part.text)
         .pop();
       return { state: "succeeded", result: text ?? "" };
+    }
+    if (agent === "gemini") {
+      // stream-json ends with one `result` event; assistant text arrives as message deltas.
+      const result = events.filter((e) => e.type === "result").pop();
+      if (result?.status === "error" || (!result && exitCode !== 0)) {
+        return result?.error?.message ? { state: "failed", error: String(result.error.message) } : this.#exitFailure(agent, exitCode);
+      }
+      if (!result) return { state: "failed", error: "gemini produced no result event" };
+      const text = events.filter((e) => e.type === "message" && e.role === "assistant").map((e) => e.content ?? "").join("");
+      return { state: "succeeded", result: text };
     }
     return exitCode === 0 ? { state: "succeeded", result: "" } : this.#exitFailure(agent, exitCode);
   }
@@ -560,7 +593,9 @@ const NAME = /^[a-z0-9][a-z0-9-]{0,62}$/;
 export default {
   async fetch(request, env): Promise<Response> {
     const url = new URL(request.url);
-    if (url.pathname === "/health") return Response.json({ ok: true, egress: env.EGRESS_MODE ?? "allowlist" });
+    if (url.pathname === "/health") {
+      return Response.json({ ok: true, egress: env.EGRESS_MODE ?? "allowlist", gateway: gatewayReady(env), defaultProvider: gatewayReady(env) ? "cloudflare" : "native" });
+    }
 
     // Constant-time-ish bearer check. Every other route requires it.
     const auth = request.headers.get("authorization") ?? "";
@@ -584,9 +619,19 @@ export default {
         return Response.json(result, { status: result.exitCode === 0 ? 200 : 502 });
       }
       if (resource === "task" && request.method === "POST") {
-        const body = (await request.json().catch(() => ({}))) as { agent?: string; prompt?: string; provider?: string; model?: string };
-        const provider = (body.provider ?? "native") as Provider;
+        const body = (await request.json().catch(() => ({}))) as {
+          agent?: string; prompt?: string; provider?: string; model?: string; custom?: unknown;
+        };
+        const provider = (body.provider ?? "auto") as Provider;
         if (!PROVIDERS.includes(provider)) return new Response(`provider must be one of ${PROVIDERS.join(", ")}\n`, { status: 400 });
+        let custom: CustomProvider | undefined;
+        if (provider === "custom") {
+          try {
+            custom = checkCustomProvider(body.custom);
+          } catch (e) {
+            return new Response(`${(e as Error).message}\n`, { status: 400 });
+          }
+        }
         if (!body.agent || !AGENTS.includes(body.agent as AgentName)) {
           return new Response(`agent must be one of ${AGENTS.join(", ")}\n`, { status: 400 });
         }
@@ -594,9 +639,9 @@ export default {
         if (new TextEncoder().encode(body.prompt).byteLength >= 128 * 1024) {
           return new Response("prompt must be smaller than 128 KiB\n", { status: 413 });
         }
-        const started = await box.startTask(name, body.agent as AgentName, body.prompt, provider, body.model || undefined);
-        if (started === "busy") return new Response("a task is already running\n", { status: 409 });
-        return Response.json({ state: "running" }, { status: 202 });
+        const started = await box.startTask(name, body.agent as AgentName, body.prompt, provider, body.model || undefined, custom);
+        if (started.state === "busy") return new Response("a task is already running\n", { status: 409 });
+        return Response.json({ state: "running", provider: started.provider, model: started.model }, { status: 202 });
       }
       if (resource === "task" && request.method === "GET") return Response.json(await box.readTask());
       if (resource === "events" && request.method === "GET") {

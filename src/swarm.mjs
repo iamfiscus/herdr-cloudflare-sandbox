@@ -57,6 +57,12 @@ export function loadSpec(specPath) {
   if (dup >= 0) throw new Error(`member id "${spec.members[dup].id}" duplicates another id (ids are compared lowercased, with non [a-z0-9-] characters as "-")`);
   const bad = spec.members.find((m) => !slug(m.id, Infinity));
   if (bad) throw new Error(`member id ${JSON.stringify(bad.id)} has no [a-z0-9] characters`);
+  for (const [name, def] of Object.entries(spec.providers ?? {})) {
+    if (BUILTIN_PROVIDERS.includes(name) || name === "custom") throw new Error(`spec.providers.${name}: "${name}" is a built-in provider name`);
+    if (!/^[a-z][a-z0-9-]{0,31}$/.test(name)) throw new Error(`spec.providers.${name}: names must match [a-z][a-z0-9-]{0,31}`);
+    if (!def?.baseUrl) throw new Error(`spec.providers.${name} needs a baseUrl`);
+    if (def.keyEnv !== undefined && !/^[A-Z][A-Z0-9_]*_API_KEY$/.test(def.keyEnv)) throw new Error(`spec.providers.${name}.keyEnv must look like MYCO_API_KEY`);
+  }
   if (spec.integrate !== false && ids.includes("integrate")) throw new Error(`member id "integrate" is reserved for the integrate box`);
   spec.dir = spec.dir ? (isAbsolute(spec.dir) ? spec.dir : join(base, spec.dir)) : process.cwd();
   return spec;
@@ -64,14 +70,23 @@ export function loadSpec(specPath) {
 
 // Provider/model resolution. Env vars win so one spec can be re-run as an eval across
 // models without editing it:  CF_SWARM_PROVIDER, CF_SWARM_MODEL, CF_SWARM_MODEL_<AGENT>.
+// Provider "auto" (the default) lets the Worker pick: Cloudflare AI Gateway when it has a
+// gateway token, else the agent's own login. Any other name not built in must be defined
+// under spec.providers (a custom OpenAI/Anthropic-compatible endpoint).
+export const BUILTIN_PROVIDERS = ["auto", "native", "cloudflare", "ollama", "openrouter"];
 export function resolveModel(spec, m, env = process.env) {
   const d = spec.defaults ?? {};
-  const provider = env.CF_SWARM_PROVIDER ?? m.provider ?? d.provider ?? "native";
+  const provider = env.CF_SWARM_PROVIDER ?? m.provider ?? d.provider ?? "auto";
   // spec.defaults.models belong to spec.defaults.provider: a member that overrides its
   // provider must not inherit them (found in the rehearsal: codex on a ChatGPT login was
   // handed an Ollama model and refused it).
-  const inherited = provider === (d.provider ?? "native") ? d.models?.[m.agent] : undefined;
+  const inherited = provider === (d.provider ?? "auto") ? d.models?.[m.agent] : undefined;
   const model = env[`CF_SWARM_MODEL_${m.agent.toUpperCase()}`] ?? env.CF_SWARM_MODEL ?? m.model ?? inherited ?? undefined;
+  const def = spec.providers?.[provider];
+  if (def) return { provider, model, custom: { name: provider, baseUrl: def.baseUrl, keyEnv: def.keyEnv } };
+  if (!BUILTIN_PROVIDERS.includes(provider)) {
+    throw new Error(`member ${m.id}: unknown provider "${provider}" (built in: ${BUILTIN_PROVIDERS.join(", ")}; or define it under spec.providers)`);
+  }
   return { provider, model };
 }
 
@@ -116,6 +131,7 @@ export function plan(specPath) {
   console.log(`swarm "${spec.name}" · ${spec.members.length} members · one Cloudflare Sandbox each · repo ${spec.dir}`);
   console.log(line(Object.fromEntries(cols.map((c) => [c, c.toUpperCase()]))));
   for (const r of rows) console.log(line(r));
+  if (rows.some((r) => r.provider === "auto")) console.log("auto: Cloudflare AI Gateway if the Worker has a gateway token (see cf-box health), else the agent's own login");
   console.log(spec.integrate === false
     ? "then: grade each member independently (eval mode, no merge)"
     : `then: merge all patches in a clean sandbox and run \`${spec.grade?.cmd ?? "(no grade)"}\``);
@@ -187,7 +203,10 @@ export async function swarm(specPath, opts = {}) {
         rec.event("member.uploaded", { member: m.id, box: m.box, ms: m.t.uploaded - m.t.uploadStart, baseline: up.stdout.split("\n")[0].slice(0, 12) });
         const prompt = memberPrompt(spec, m);
         rec.write(`members/${m.id}/prompt.txt`, prompt);
-        await api.start(m.box, m.agent, prompt, { provider: m.provider, model: m.model });
+        const started = await api.start(m.box, m.agent, prompt, { provider: m.custom ? "custom" : m.provider, model: m.model, custom: m.custom });
+        // The Worker resolves "auto" and fills in its default model; record what actually ran.
+        if (!m.custom && started?.provider) m.provider = started.provider;
+        if (started?.model) m.model = started.model;
         m.t.started = Date.now();
         m.state = "running";
         rec.event("member.started", { member: m.id, agent: m.agent, provider: m.provider, model: m.model ?? "(agent default)" });

@@ -46,8 +46,8 @@ export function client(config = loadConfig()) {
     // "internal error" while the image rolls out (seen on the first real-Cloudflare run).
     upload: (name, archive, { onRetry } = {}) =>
       withRetry(() => call("POST", `${box(name)}/upload`, { body: archive, headers: { "content-type": "application/gzip" } }), onRetry),
-    start: (name, agent, prompt, { provider, model } = {}) =>
-      call("POST", `${box(name)}/task`, { body: JSON.stringify({ agent, prompt, provider, model }), headers: { "content-type": "application/json" } }),
+    start: (name, agent, prompt, { provider, model, custom } = {}) =>
+      call("POST", `${box(name)}/task`, { body: JSON.stringify({ agent, prompt, provider, model, custom }), headers: { "content-type": "application/json" } }),
     status: (name) => call("GET", `${box(name)}/task`),
     events: async (name, offset = 0) => {
       const res = await call("GET", `${box(name)}/events?offset=${offset}`, { raw: true });

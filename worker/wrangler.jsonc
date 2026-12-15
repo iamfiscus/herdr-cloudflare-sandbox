@@ -8,7 +8,7 @@
     // "allowlist": the container reaches only the model/auth hosts below (default).
     // "open": unrestricted internet (debugging only).
     "EGRESS_MODE": "allowlist",
-    "PI_MODEL": "anthropic/claude-sonnet-4-5",
+    "PI_MODEL": "anthropic/claude-sonnet-5-5",
     // provider "ollama" endpoint. Local dev: the host's signed-in daemon (proxies `:cloud`
     // models). Deployed: "https://ollama.com" plus an OLLAMA_API_KEY secret.
     "OLLAMA_BASE_URL": "http://host.docker.internal:11434",

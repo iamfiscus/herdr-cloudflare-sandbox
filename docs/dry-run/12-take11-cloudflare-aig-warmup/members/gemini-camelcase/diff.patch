@@ -1,0 +1,21 @@
+diff --git a/src/camelcase.js b/src/camelcase.js
+index e08a154..ed5a8c1 100644
+--- a/src/camelcase.js
++++ b/src/camelcase.js
+@@ -1,3 +1,15 @@
+ export function camelCase(text) {
+-  throw new Error("camelCase: not implemented");
++  if (!text || typeof text !== "string") return "";
++  const words = text.match(/[a-zA-Z0-9]+/g);
++  if (!words || words.length === 0) return "";
++
++  return words
++    .map((word, index) => {
++      const lower = word.toLowerCase();
++      if (index === 0) {
++        return lower;
++      }
++      return lower.charAt(0).toUpperCase() + lower.slice(1);
++    })
++    .join("");
+ }

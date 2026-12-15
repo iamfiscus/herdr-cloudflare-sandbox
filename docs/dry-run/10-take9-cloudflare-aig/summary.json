@@ -1,0 +1,149 @@
+{
+  "runId": "textkit-workers-ai-261209032330",
+  "spec": "textkit-workers-ai",
+  "worker": "https://herdr-cf-sandbox.subdomain.workers.dev",
+  "snapshot": {
+    "files": 16,
+    "bytes": 10240,
+    "sha256": "d970b2765d6c8535e62f9cac03ea5d8771d611651ea970ad9b68fcd600e3f3de",
+    "head": "57831ea",
+    "dirty": true
+  },
+  "wallSecs": 417.4,
+  "members": [
+    {
+      "id": "pi-slugify",
+      "agent": "pi",
+      "provider": "cloudflare",
+      "model": "workers-ai/@cf/thinkingmachines/inkling-2-small",
+      "box": "textkit-workers-ai-261209032330-pi-slugify",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 14439,
+      "agentSecs": 10.8,
+      "diffstat": {
+        "files": [
+          "src/slugify.js"
+        ],
+        "added": 8,
+        "removed": 1
+      },
+      "usage": {
+        "turns": 3,
+        "toolCalls": 3,
+        "inputTokens": 1513,
+        "outputTokens": 684,
+        "costUsd": 0,
+        "model": "workers-ai/@cf/thinkingmachines/inkling-2-small"
+      },
+      "result": "Done. Implemented `slugify` in `src/slugify.js`:\n\n- Normalizes with NFD and strips combining diacritical marks (accent transliteration, e.g. \"Crème\" → \"creme\")\n- Lowercases, removes apostrophes (\"It's\" → \"its\")\n- Replaces runs of non-alphanumeric characters with a single hyphen, then trims leading/trailing hyphens\n\nAll 5 tests in `test/slugify.test.js` pass. No other files were touched and nothing was committed."
+    },
+    {
+      "id": "pi-wordcount",
+      "agent": "pi",
+      "provider": "cloudflare",
+      "model": "workers-ai/@cf/qwen/qwen3.8-27b",
+      "box": "textkit-workers-ai-261209032330-pi-wordcount",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 16343,
+      "agentSecs": 56.5,
+      "diffstat": {
+        "files": [
+          "src/wordcount.js"
+        ],
+        "added": 7,
+        "removed": 1
+      },
+      "usage": {
+        "turns": 7,
+        "toolCalls": 8,
+        "inputTokens": 22991,
+        "outputTokens": 1601,
+        "costUsd": 0,
+        "model": "workers-ai/@cf/qwen/qwen3.8-27b"
+      },
+      "result": "\n\nDone. All 5 tests in `test/wordcount.test.js` pass, and only `src/wordcount.js` was modified (left uncommitted in the working tree).\n\n**Summary of changes** — `src/wordcount.js`:\n- Replaced the throwing stub with a real implementation.\n- Tokenizes the input with the regex `/[A-Za-z0-9]+(?:'[A-Za-z0-9]+)*/g` — runs of word characters with optional internal apostrophes, so punctuation like `!`/`,`/`.` is ignored while contractions like `don't` stay intact.\n- Lowercases each token for case-insensitive counting and accumulates counts in a `Map` (preserving first-appearance key order), then retur"
+    },
+    {
+      "id": "pi-titlecase",
+      "agent": "pi",
+      "provider": "cloudflare",
+      "model": "workers-ai/@cf/zai-org/glm-5.3",
+      "box": "textkit-workers-ai-261209032330-pi-titlecase",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 22292,
+      "agentSecs": 63.2,
+      "diffstat": {
+        "files": [
+          "src/titlecase.js"
+        ],
+        "added": 64,
+        "removed": 1
+      },
+      "usage": {
+        "turns": 6,
+        "toolCalls": 7,
+        "inputTokens": 1645,
+        "outputTokens": 7445,
+        "costUsd": 0,
+        "model": "workers-ai/@cf/zai-org/glm-5.3"
+      },
+      "result": "Done. All 5 tests in `test/titlecase.test.js` pass, and `git status` confirms only `src/titlecase.js` was modified.\n\n**Summary of changes** (all in `/workspace/repo/src/titlecase.js`):\n\n- **Small words** — a set of articles/conjunctions/short prepositions (`a`, `an`, `the`, `of`, `to`, `in`, `and`, etc.) stays lowercase when it appears mid-title; the first and last words are always capitalized regardless.\n- **Shouting normalization** — any word typed in ALL CAPS (e.g. `WAR`) is lowercased before the rules apply, so `\"WAR AND PEACE\"` → `\"War and Peace\"`.\n- **Hyphenated words** — each hyphen-sep"
+    },
+    {
+      "id": "opencode-truncate",
+      "agent": "opencode",
+      "provider": "cloudflare",
+      "model": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+      "box": "textkit-workers-ai-261209032330-opencode-truncate",
+      "state": "succeeded",
+      "verdict": "pass",
+      "uploadMs": 22234,
+      "agentSecs": 389.2,
+      "diffstat": {
+        "files": [
+          "src/truncate.js"
+        ],
+        "added": 13,
+        "removed": 1
+      },
+      "usage": {
+        "turns": 4,
+        "toolCalls": 3,
+        "inputTokens": 3033,
+        "outputTokens": 1893,
+        "costUsd": 0,
+        "model": null
+      },
+      "result": "Implemented `truncate(text, max)` in `src/truncate.js`: returns short text unchanged, otherwise reserves one char for the ellipsis, cuts at a word boundary when mid-word, trims trailing whitespace/punctuation, and appends `…`. All 5 tests pass."
+    }
+  ],
+  "integration": {
+    "verdict": "pass",
+    "applied": [
+      "pi-slugify",
+      "pi-wordcount",
+      "pi-titlecase",
+      "opencode-truncate"
+    ],
+    "conflicts": [],
+    "diffstat": {
+      "files": [
+        "src/slugify.js",
+        "src/titlecase.js",
+        "src/truncate.js",
+        "src/wordcount.js"
+      ],
+      "added": 92,
+      "removed": 4
+    },
+    "exitCode": 0,
+    "tests": {
+      "pass": 20,
+      "fail": 0
+    }
+  },
+  "verdict": "pass"
+}

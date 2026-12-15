@@ -1,0 +1,17 @@
+$ node --test extra/camelcase.check.js
+exit 0
+
+✔ joins words and capitalizes all but the first (0.91255ms)
+✔ treats dashes, underscores and dots as separators (0.12337ms)
+✔ lowercases a shouting input (0.09117ms)
+✔ ignores leading, trailing and repeated separators (0.0814ms)
+✔ keeps digits inside words (0.1922ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 71.445621
+

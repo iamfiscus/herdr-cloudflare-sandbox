@@ -1,0 +1,34 @@
+diff --git a/src/titlecase.js b/src/titlecase.js
+index 507baad..79a423d 100644
+--- a/src/titlecase.js
++++ b/src/titlecase.js
+@@ -1,3 +1,28 @@
++const SMALL_WORDS = new Set([
++  "a", "an", "and", "as", "at", "but", "by", "en", "for", "if", "in",
++  "nor", "of", "on", "or", "per", "the", "to", "v", "via", "vs", "from", "into", "with",
++]);
++
++// Title-cases text: lowercases shouted input, capitalizes words, keeps small
++// words lowercase mid-title, always capitalizes the first and last word, and
++// treats each hyphenated part independently (e.g. "State-of-the-Art").
+ export function titleCase(text) {
+-  throw new Error("titleCase: not implemented");
++  const parts = String(text).split(/(\s+)/);
++  const wordIdx = [];
++  parts.forEach((p, i) => { if (p && !/^\s+$/.test(p)) wordIdx.push(i); });
++  if (wordIdx.length === 0) return String(text);
++  const first = wordIdx[0];
++  const last = wordIdx[wordIdx.length - 1];
++
++  return parts.map((part, i) => {
++    if (!part || /^\s+$/.test(part)) return part;
++    const subs = part.split("-");
++    return subs.map((sub, j) => {
++      if (!sub) return sub;
++      const forced = (i === first && j === 0) || (i === last && j === subs.length - 1);
++      const lower = sub.toLowerCase();
++      if (!forced && SMALL_WORDS.has(lower)) return lower;
++      return lower.charAt(0).toUpperCase() + lower.slice(1);
++    }).join("-");
++  }).join("");
+ }

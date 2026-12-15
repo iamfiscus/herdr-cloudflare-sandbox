@@ -17,6 +17,9 @@ patches merged with zero conflicts, and the merged tree passed **20/20 tests in 
 | Models | Ollama cloud through the host's signed-in daemon (`http://host.docker.internal:11434`) |
 | Task | `examples/textkit`: 4 stub functions, 20 failing tests; one function per agent |
 | Real Cloudflare (2026-12-02) | deployed Worker, egress `allowlist`, OpenRouter: **PASS 4/4, 20/20** (take 8); see JOURNAL §14 |
+| Cloudflare AI Gateway (2026-12-08) | deployed Worker, Workers AI models through the gateway, token added by the Worker: **PASS 4/4, 20/20** (take 9); see JOURNAL §15 |
+| Take 11 (2026-12-10) | same five agents with the OpenCode warm-up: **PASS 5/5, 25/25 in 40.9s**, 23 gateway requests, $0.05 |
+| All five agents via AI Gateway (2026-12-09) | Claude Code, Codex, pi, OpenCode, Gemini CLI on Unified Billing: **PASS 5/5, 25/25 in 49.3s**, 23 gateway requests, $0.05 (take 10) |
 | Follow-up (2026-11-27) | native logins for all agents: PASS 20/20 in 59.9s (`runs/native`); see JOURNAL §12 |
 
 ## Final take (take 5): PASS
@@ -66,6 +69,9 @@ Each failure below became a fix. Details are in [JOURNAL.md](JOURNAL.md).
 | 7 | **take 6 (herdr, Codex on ChatGPT login + Inkling 2 Small)** | **45.7s** | **20/20** | **4/4 PASS** | the plugin's own Codex login works under herdr; video `video/take6-codex-native.mp4` |
 | 8 | **take 7 (herdr, all OpenRouter, local)** | **95.9s** | **20/20** | **4/4 PASS** | OpenRouter works for all four agents; video `video/take7-openrouter-local.mp4` |
 | 9 | **take 8 (herdr, all OpenRouter, real Cloudflare, egress allowlist)** | **457.9s** | **20/20** | **4/4 PASS** | first run on real Cloudflare Sandboxes; OpenCode's 430s is model reasoning (JOURNAL §14); video `video/take8-cloudflare-openrouter.mp4` |
+| 10 | **take 9 (herdr, Cloudflare AI Gateway → Workers AI, real Cloudflare, egress allowlist)** | **417.4s** | **20/20** | **4/4 PASS** | the default provider; the gateway token never entered a box; no provider keys or credits; OpenCode again slowest (389s); video `video/take9-cloudflare-workers-ai.mp4`, run `10-take9-cloudflare-aig/` |
+| 11 | **take 10 (herdr, all five agents through Cloudflare AI Gateway, real Cloudflare, egress allowlist)** | **49.3s** | **25/25** | **5/5 PASS** | Anthropic, OpenAI and Google models on Unified Billing; gateway log: 23 requests, all ok, $0.0519; video `video/take10-cloudflare-aig-5-agents.mp4`, run `11-take10-cloudflare-aig-5-agents/` |
+| 12 | **take 11 (herdr, same five agents, OpenCode warm-up)** | **40.9s** | **25/25** | **5/5 PASS** | OpenCode 19.2s after the warm-up (JOURNAL, "OpenCode first-run stall"); gateway log: 23 requests, all ok, $0.0536; video `video/take11-cloudflare-aig-warmup.mp4`, run `12-take11-cloudflare-aig-warmup/` |
 
 Codex on a native ChatGPT login passed in take 1 (22.5s). Claude Code, pi and OpenCode each
 passed on Ollama cloud models in every take where their model was live.

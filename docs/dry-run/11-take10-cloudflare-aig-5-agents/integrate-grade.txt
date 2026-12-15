@@ -1,0 +1,37 @@
+$ node --test 'test/*.test.js' extra/camelcase.check.js
+exit 0
+
+✔ joins words and capitalizes all but the first (0.92318ms)
+✔ treats dashes, underscores and dots as separators (0.129ms)
+✔ lowercases a shouting input (0.11182ms)
+✔ ignores leading, trailing and repeated separators (0.14073ms)
+✔ keeps digits inside words (0.251761ms)
+✔ lowercases and joins words with hyphens (8.318727ms)
+✔ strips punctuation (0.17336ms)
+✔ collapses whitespace and separators (0.12012ms)
+✔ transliterates accents (0.938181ms)
+✔ empty input gives empty slug (0.14686ms)
+✔ capitalizes each word (0.939391ms)
+✔ keeps small words lowercase mid-title (0.12116ms)
+✔ always capitalizes first and last word (0.0972ms)
+✔ normalizes shouting (0.09772ms)
+✔ preserves hyphenated parts (0.110971ms)
+✔ leaves short text alone (0.838051ms)
+✔ cuts at a word boundary and adds an ellipsis (0.17533ms)
+✔ ellipsis counts toward max (0.18866ms)
+✔ hard-cuts a single long word (0.10236ms)
+✔ trims trailing punctuation before the ellipsis (0.08668ms)
+✔ counts words case-insensitively (2.456102ms)
+✔ ignores punctuation (0.130651ms)
+✔ keeps apostrophes inside words (0.08478ms)
+✔ empty input gives empty object (0.060721ms)
+✔ keys are ordered by first appearance (0.10023ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 341.900281
+

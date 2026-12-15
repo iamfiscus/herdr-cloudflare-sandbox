@@ -51,6 +51,15 @@ export function formatEvent(agent, e) {
     if (e.type === "error") return `✗ ${clip(e.error?.data?.message ?? e.error?.message ?? JSON.stringify(e.error ?? e))}`;
     return null;
   }
+  if (agent === "gemini") {
+    // stream-json: init, message (user, then assistant deltas), tool_use, tool_result, error, result
+    if (e.type === "init") return `· session ${e.model ?? ""}`.trim();
+    if (e.type === "tool_use") return `🔧 ${e.tool_name} ${clip(e.parameters?.command ?? e.parameters?.file_path ?? e.parameters?.absolute_path ?? JSON.stringify(e.parameters ?? {}), 120)}`;
+    if (e.type === "tool_result" && e.status === "error") return `✗ tool: ${clip(e.error?.message)}`;
+    if (e.type === "error") return `✗ ${clip(e.message ?? JSON.stringify(e))}`;
+    if (e.type === "result") return e.status === "success" ? `✓ result (${e.stats?.tool_calls ?? "?"} tools, ${((e.stats?.duration_ms ?? 0) / 1000).toFixed(1)}s)` : `✗ ${clip(e.error?.message)}`;
+    return null;
+  }
   return null;
 }
 
@@ -105,6 +114,14 @@ export function summarizeUsage(agent, events) {
         u.inputTokens += e.part?.tokens?.input ?? 0;
         u.outputTokens += e.part?.tokens?.output ?? 0;
         if (typeof e.part?.cost === "number") u.costUsd = (u.costUsd ?? 0) + e.part.cost;
+      }
+    } else if (agent === "gemini") {
+      if (e.type === "init") u.model = e.model ?? u.model;
+      if (e.type === "tool_use") u.toolCalls++;
+      if (e.type === "result" && e.stats) {
+        u.turns = e.stats.turns ?? Math.max(1, u.turns);
+        u.inputTokens = e.stats.input_tokens ?? 0;
+        u.outputTokens = e.stats.output_tokens ?? 0;
       }
     }
   }

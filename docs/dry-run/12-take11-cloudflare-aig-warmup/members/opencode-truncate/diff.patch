@@ -1,0 +1,28 @@
+diff --git a/src/truncate.js b/src/truncate.js
+index 3babc50..a6f4ad1 100644
+--- a/src/truncate.js
++++ b/src/truncate.js
+@@ -1,3 +1,22 @@
++const ELLIPSIS = "…";
++const TRAILING_JUNK = /[\s,;:.!?\-—–]+$/;
++
+ export function truncate(text, max) {
+-  throw new Error("truncate: not implemented");
++  if (text.length <= max) return text;
++  const limit = max - 1; // the ellipsis counts toward max
++  if (limit <= 0) return max > 0 ? ELLIPSIS : "";
++
++  const candidate = text.slice(0, limit);
++  let cut;
++  if (/\s/.test(text[limit])) {
++    // cut lands exactly on a word boundary
++    cut = candidate;
++  } else {
++    // prefer breaking at the last whitespace; otherwise hard-cut the word
++    const lastSpace = candidate.search(/\s\S*$/);
++    cut = lastSpace > 0 ? candidate.slice(0, lastSpace) : candidate;
++  }
++
++  cut = cut.replace(TRAILING_JUNK, "");
++  return cut.length > 0 ? cut + ELLIPSIS : ELLIPSIS;
+ }
